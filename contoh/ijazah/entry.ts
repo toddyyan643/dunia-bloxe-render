@@ -83,7 +83,7 @@ put(scene,box(22,1.1,0.46,TRIM),0,0.55,-7.95);
 // jendela depan besar berkaca + kusen
 for(const wx of[-6.4,6.4]){
   const glass=new THREE.Mesh(new THREE.PlaneGeometry(3.6,4.4),
-    new THREE.MeshStandardMaterial({color:"#ffe9c4",transparent:true,opacity:0.55,roughness:0.15,side:THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({color:"#ffe9c4",transparent:true,opacity:0.38,roughness:0.15,side:THREE.DoubleSide}));
   put(scene,glass,wx,5.8,-7.78);
   put(scene,box(3.9,0.28,0.2,"#6b4a33"),wx,8.1,-7.76);put(scene,box(3.9,0.28,0.2,"#6b4a33"),wx,3.5,-7.76);
   put(scene,box(0.22,4.6,0.2,"#6b4a33"),wx,5.8,-7.76);
@@ -261,11 +261,11 @@ seal.position.set(0.38,-0.55,0.02);burnPaper.add(seal);
 // lidah api: kerucut aditif menjilat berubah bentuk (deterministik dari t)
 interface Flame{m:THREE.Mesh;seed:number;r:number;a:number;h:number}
 const flames:Flame[]=[];
-const flameCols=["#ff5a00","#ff8a00","#ffb300","#ffd23a","#fff3a0"];
-for(let i=0;i<46;i++){
+const flameCols=["#e64a00","#ff6a00","#ff8a00","#ffa51f","#ffc23a"];
+for(let i=0;i<24;i++){
   const h=0.55+((i*37)%10)/10*0.85;
   const m=new THREE.Mesh(new THREE.ConeGeometry(0.11+((i*13)%5)*0.03,h,7),
-    new THREE.MeshBasicMaterial({color:flameCols[i%5],transparent:true,opacity:0.55,
+    new THREE.MeshBasicMaterial({color:flameCols[i%5],transparent:true,opacity:0.38,
       blending:THREE.AdditiveBlending,depthWrite:false}));
   const a=i*2.399,r=0.12+((i*29)%10)/10*0.52;
   m.position.set(FIRE_POS.x+Math.cos(a)*r,0.55+h/2,FIRE_POS.z+Math.sin(a)*r*0.8);
@@ -301,7 +301,7 @@ function updateFire(t:number){
     f.m.position.x=FIRE_POS.x+Math.cos(f.a)*f.r+sway*(f.h*0.35);
     f.m.position.y=0.5+f.h*f.m.scale.y/2;
     f.m.rotation.z=sway*0.9;f.m.rotation.y=t*2+f.seed;
-    (f.m.material as THREE.MeshBasicMaterial).opacity=0.55*alive;
+    (f.m.material as THREE.MeshBasicMaterial).opacity=0.38*alive;
   }
   const pos=emberGeo.attributes.position as THREE.BufferAttribute;
   for(let i=0;i<EMBERS;i++){
@@ -471,7 +471,7 @@ function camPath(t:number,keys:CamKey[]):[[number,number,number],[number,number,
 // Posisi 3 aktor per latar; Raka selalu dekat titik sorot kamera.
 const SETS:{t:number;pos:{[k:string]:[number,number]}}[]=[
  {t:0,     pos:{raka:[-1.6,-4.6],dedi:[1.7,-5.0],lastri:[-4.4,-5.2]}},
- {t:25.24, pos:{raka:[-1.3,-16.4],dedi:[1.4,-16.8],lastri:[-4.2,-17.0]}},
+ {t:25.24, pos:{raka:[-1.3,-13.4],dedi:[1.4,-13.8],lastri:[-4.2,-14.0]}},
  {t:44.96, pos:{raka:[-19.6,4.9],dedi:[-16.3,4.5],lastri:[-22.6,4.3]}},
  {t:57.84, pos:{raka:[16.3,4.9],dedi:[19.7,4.5],lastri:[13.0,4.3]}},
 ];
@@ -531,20 +531,21 @@ function update(t:number){
   const CIN:CamKey[]=[
     [0,[-0.55,3.7,-0.7],[-1.35,3.05,-4.6]],
     [1.6,[-0.35,3.4,-1.0],[-1.3,2.6,-3.4]],
-    [3.0,[-0.2,1.9,-0.2],[-1.35,1.15,-2.75]],
+    [3.0,[-0.1,2.2,0.9],[-1.35,1.3,-2.75]],
     [4.6,[-3.4,6.6,6.4],[-0.9,2.2,-4.8]],
     [6.34,[-0.2,3.5,6.9],[0.0,2.2,-4.8]],
     [10.79,[0.6,3.5,6.9],[0.7,2.2,-4.9]],
     [14.93,[-2.2,3.5,6.9],[-2.4,2.2,-5.0]],
     [19.71,[-0.7,3.5,6.9],[-0.8,2.2,-4.8]],
     [25.24,[0.0,6.4,5.6],[0.0,2.4,-7.8]],
-    [29.29,[0.0,3.6,-10.2],[0.0,2.2,-16.6]],
-    [33.82,[0.6,3.6,-10.2],[0.7,2.2,-16.7]],
-    [40.25,[-0.7,3.6,-10.2],[-0.8,2.2,-16.5]],
+    [29.29,[0.0,3.4,-8.7],[0.0,2.0,-13.6]],
+    [33.82,[0.6,3.4,-8.7],[0.7,2.0,-13.7]],
+    [40.25,[-0.7,3.4,-8.7],[-0.8,2.0,-13.5]],
     [44.96,[-9.0,6.4,15.8],[-18.0,2.5,4.6]],
     [48.7,[-19.4,3.5,15.9],[-19.5,2.2,4.9]],
     [53.67,[-16.4,3.5,15.9],[-16.4,2.2,4.6]],
     [57.84,[10.0,5.6,15.8],[15.5,2.5,4.8]],
+    [60.6,[3.0,5.2,16.2],[4.0,2.3,5.0]],
     [63.38,[17.2,4.6,16.6],[17.8,2.5,4.7]],
     [68.0,[18.0,6.6,17.6],[18.0,2.6,4.6]],
     [75,[18.0,6.0,17.0],[18.0,2.6,4.6]],

@@ -30190,7 +30190,7 @@ void main() {
   var sun = new DirectionalLight("#ffcf96", 2.1);
   sun.position.set(-18, 20, 16);
   scene.add(sun);
-  var camera = new PerspectiveCamera(55, 9 / 16, 0.1, 300);
+  var camera = new PerspectiveCamera(64, 9 / 16, 0.1, 300);
   var fill = new DirectionalLight("#ffffff", 0.9);
   fill.position.set(1, 2, 3);
   camera.add(fill, fill.target);
@@ -30300,7 +30300,7 @@ void main() {
   for (const wx of [-6.4, 6.4]) {
     const glass = new Mesh(
       new PlaneGeometry(3.6, 4.4),
-      new MeshStandardMaterial({ color: "#ffe9c4", transparent: true, opacity: 0.38, roughness: 0.15, side: DoubleSide })
+      new MeshStandardMaterial({ color: "#ffe9c4", transparent: true, opacity: 0.72, roughness: 0.15, side: DoubleSide })
     );
     put2(scene, glass, wx, 5.8, -7.78);
     put2(scene, box(3.9, 0.28, 0.2, "#6b4a33"), wx, 8.1, -7.76);
@@ -30530,8 +30530,7 @@ void main() {
       new MeshBasicMaterial({
         color: flameCols[i % 5],
         transparent: true,
-        opacity: 0.38,
-        blending: AdditiveBlending,
+        opacity: 0.72,
         depthWrite: false
       })
     );
@@ -30577,7 +30576,7 @@ void main() {
       f.m.position.y = 0.5 + f.h * f.m.scale.y / 2;
       f.m.rotation.z = sway * 0.9;
       f.m.rotation.y = t * 2 + f.seed;
-      f.m.material.opacity = 0.38 * alive;
+      f.m.material.opacity = 0.72 * alive;
     }
     const pos = emberGeo.attributes.position;
     for (let i = 0; i < EMBERS; i++) {
@@ -30813,7 +30812,7 @@ void main() {
   }
   var SETS = [
     { t: 0, pos: { raka: [-1.6, -4.6], dedi: [1.7, -5], lastri: [-4.4, -5.2] } },
-    { t: 25.24, pos: { raka: [-1.3, -15.6], dedi: [1.4, -16], lastri: [-4.2, -16.2] } },
+    { t: 25.24, pos: { raka: [-1.3, -17.2], dedi: [1.4, -17.6], lastri: [-4.2, -17.8] } },
     { t: 44.96, pos: { raka: [-19.6, 4.9], dedi: [-16.3, 4.5], lastri: [-22.6, 4.3] } },
     { t: 57.84, pos: { raka: [16.3, 4.9], dedi: [19.7, 4.5], lastri: [13, 4.3] } }
   ];
@@ -30908,7 +30907,8 @@ void main() {
       [27.6, [0, 3.4, -8.7], [0, 2, -15.8]],
       [29.29, [0, 3.4, -8.7], [0, 2, -15.8]],
       [33.82, [0.6, 3.4, -8.7], [0.7, 2, -15.9]],
-      [40.25, [-0.7, 3.4, -8.7], [-0.8, 2, -15.7]],
+      [40.25, [-0.7, 3.4, -8.7], [-0.8, 2, -17.3]],
+      [43.6, [-0.7, 3.4, -8.7], [-0.8, 2, -17.3]],
       [44.96, [-9, 6.4, 15.8], [-18, 2.5, 4.6]],
       [48.7, [-19.4, 3.5, 15.9], [-19.5, 2.2, 4.9]],
       [53.67, [-16.4, 3.5, 15.9], [-16.4, 2.2, 4.6]],

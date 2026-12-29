@@ -13,7 +13,7 @@ scene.background=new THREE.Color("#f6d9b8"); // sore hangat
 scene.fog=new THREE.Fog("#f2ddc4",80,220);
 scene.add(new THREE.HemisphereLight("#fff0d8","#8d8172",2.0));
 const sun=new THREE.DirectionalLight("#ffcf96",2.1);sun.position.set(-18,20,16);scene.add(sun);
-const camera=new THREE.PerspectiveCamera(55,9/16,0.1,300);
+const camera=new THREE.PerspectiveCamera(64,9/16,0.1,300);
 const fill=new THREE.DirectionalLight("#ffffff",0.9);fill.position.set(1,2,3);
 camera.add(fill,fill.target);fill.target.position.set(0,0,-5);scene.add(camera);
 const put=<T extends THREE.Object3D>(p:THREE.Object3D,o:T,x=0,y=0,z=0):T=>{o.position.set(x,y,z);p.add(o);return o;};
@@ -83,7 +83,7 @@ put(scene,box(22,1.1,0.46,TRIM),0,0.55,-7.95);
 // jendela depan besar berkaca + kusen
 for(const wx of[-6.4,6.4]){
   const glass=new THREE.Mesh(new THREE.PlaneGeometry(3.6,4.4),
-    new THREE.MeshStandardMaterial({color:"#ffe9c4",transparent:true,opacity:0.38,roughness:0.15,side:THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({color:"#ffe9c4",transparent:true,opacity:0.72,roughness:0.15,side:THREE.DoubleSide}));
   put(scene,glass,wx,5.8,-7.78);
   put(scene,box(3.9,0.28,0.2,"#6b4a33"),wx,8.1,-7.76);put(scene,box(3.9,0.28,0.2,"#6b4a33"),wx,3.5,-7.76);
   put(scene,box(0.22,4.6,0.2,"#6b4a33"),wx,5.8,-7.76);
@@ -265,8 +265,8 @@ const flameCols=["#e64a00","#ff6a00","#ff8a00","#ffa51f","#ffc23a"];
 for(let i=0;i<24;i++){
   const h=0.55+((i*37)%10)/10*0.85;
   const m=new THREE.Mesh(new THREE.ConeGeometry(0.11+((i*13)%5)*0.03,h,7),
-    new THREE.MeshBasicMaterial({color:flameCols[i%5],transparent:true,opacity:0.38,
-      blending:THREE.AdditiveBlending,depthWrite:false}));
+    new THREE.MeshBasicMaterial({color:flameCols[i%5],transparent:true,opacity:0.72,
+      depthWrite:false}));
   const a=i*2.399,r=0.12+((i*29)%10)/10*0.52;
   m.position.set(FIRE_POS.x+Math.cos(a)*r,0.55+h/2,FIRE_POS.z+Math.sin(a)*r*0.8);
   scene.add(m);flames.push({m,seed:i*1.618,r,a,h});
@@ -301,7 +301,7 @@ function updateFire(t:number){
     f.m.position.x=FIRE_POS.x+Math.cos(f.a)*f.r+sway*(f.h*0.35);
     f.m.position.y=0.5+f.h*f.m.scale.y/2;
     f.m.rotation.z=sway*0.9;f.m.rotation.y=t*2+f.seed;
-    (f.m.material as THREE.MeshBasicMaterial).opacity=0.38*alive;
+    (f.m.material as THREE.MeshBasicMaterial).opacity=0.72*alive;
   }
   const pos=emberGeo.attributes.position as THREE.BufferAttribute;
   for(let i=0;i<EMBERS;i++){
@@ -473,7 +473,7 @@ function camPath(t:number,keys:CamKey[]):[[number,number,number],[number,number,
 // Posisi 3 aktor per latar; Raka selalu dekat titik sorot kamera.
 const SETS:{t:number;pos:{[k:string]:[number,number]}}[]=[
  {t:0,     pos:{raka:[-1.6,-4.6],dedi:[1.7,-5.0],lastri:[-4.4,-5.2]}},
- {t:25.24, pos:{raka:[-1.3,-15.6],dedi:[1.4,-16.0],lastri:[-4.2,-16.2]}},
+ {t:25.24, pos:{raka:[-1.3,-17.2],dedi:[1.4,-17.6],lastri:[-4.2,-17.8]}},
  {t:44.96, pos:{raka:[-19.6,4.9],dedi:[-16.3,4.5],lastri:[-22.6,4.3]}},
  {t:57.84, pos:{raka:[16.3,4.9],dedi:[19.7,4.5],lastri:[13.0,4.3]}},
 ];
@@ -543,7 +543,8 @@ function update(t:number){
     [27.6,[0.0,3.4,-8.7],[0.0,2.0,-15.8]],
     [29.29,[0.0,3.4,-8.7],[0.0,2.0,-15.8]],
     [33.82,[0.6,3.4,-8.7],[0.7,2.0,-15.9]],
-    [40.25,[-0.7,3.4,-8.7],[-0.8,2.0,-15.7]],
+    [40.25,[-0.7,3.4,-8.7],[-0.8,2.0,-17.3]],
+    [43.6,[-0.7,3.4,-8.7],[-0.8,2.0,-17.3]],
     [44.96,[-9.0,6.4,15.8],[-18.0,2.5,4.6]],
     [48.7,[-19.4,3.5,15.9],[-19.5,2.2,4.9]],
     [53.67,[-16.4,3.5,15.9],[-16.4,2.2,4.6]],

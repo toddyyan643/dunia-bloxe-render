@@ -60,6 +60,7 @@ jobs:
           WORKERS: "4"
           FRAME_START: "${{ matrix.start }}"
           FRAME_END: "${{ matrix.end }}"
+          CONTOH: "contoh/hp"
         run: |
           xvfb-run -a -s "-screen 0 720x1280x24" bash run.sh
           ls frames | wc -l

@@ -263,19 +263,19 @@ interface Flame{m:THREE.Mesh;seed:number;r:number;a:number;h:number}
 const flames:Flame[]=[];
 const flameCols=["#ff5a00","#ff8a00","#ffb300","#ffd23a","#fff3a0"];
 for(let i=0;i<46;i++){
-  const h=0.9+((i*37)%10)/10*1.5;
-  const m=new THREE.Mesh(new THREE.ConeGeometry(0.16+((i*13)%5)*0.045,h,7),
-    new THREE.MeshBasicMaterial({color:flameCols[i%5],transparent:true,opacity:0.82,
+  const h=0.55+((i*37)%10)/10*0.85;
+  const m=new THREE.Mesh(new THREE.ConeGeometry(0.11+((i*13)%5)*0.03,h,7),
+    new THREE.MeshBasicMaterial({color:flameCols[i%5],transparent:true,opacity:0.55,
       blending:THREE.AdditiveBlending,depthWrite:false}));
   const a=i*2.399,r=0.12+((i*29)%10)/10*0.52;
   m.position.set(FIRE_POS.x+Math.cos(a)*r,0.55+h/2,FIRE_POS.z+Math.sin(a)*r*0.8);
   scene.add(m);flames.push({m,seed:i*1.618,r,a,h});
 }
 // bara beterbangan naik
-const EMBERS=90;
+const EMBERS=45;
 const emberGeo=new THREE.BufferGeometry();
 emberGeo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(EMBERS*3),3));
-const embers=new THREE.Points(emberGeo,new THREE.PointsMaterial({color:"#ffb300",size:0.09,
+const embers=new THREE.Points(emberGeo,new THREE.PointsMaterial({color:"#ffb300",size:0.06,
   transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false}));
 scene.add(embers);
 // asap naik membesar memudar
@@ -301,7 +301,7 @@ function updateFire(t:number){
     f.m.position.x=FIRE_POS.x+Math.cos(f.a)*f.r+sway*(f.h*0.35);
     f.m.position.y=0.5+f.h*f.m.scale.y/2;
     f.m.rotation.z=sway*0.9;f.m.rotation.y=t*2+f.seed;
-    (f.m.material as THREE.MeshBasicMaterial).opacity=0.82*alive;
+    (f.m.material as THREE.MeshBasicMaterial).opacity=0.55*alive;
   }
   const pos=emberGeo.attributes.position as THREE.BufferAttribute;
   for(let i=0;i<EMBERS;i++){
@@ -321,7 +321,7 @@ function updateFire(t:number){
     const sc=0.6+life*2.4;sm.m.scale.set(sc,sc*0.8,sc);
     (sm.m.material as THREE.MeshBasicMaterial).opacity=0.3*(1-life)*alive;
   }
-  fireLight.intensity=62*flick*alive*(1-burn*0.3);
+  fireLight.intensity=34*flick*alive*(1-burn*0.3);
   // kertas menghitam, melengkung, menyusut; tepi membara oranye
   const pp=paperGeo.attributes.position as THREE.BufferAttribute;
   for(let i=0;i<pp.count;i++){
@@ -538,13 +538,13 @@ function update(t:number){
     [14.93,[-2.2,3.5,6.9],[-2.4,2.2,-5.0]],
     [19.71,[-0.7,3.5,6.9],[-0.8,2.2,-4.8]],
     [25.24,[0.0,6.4,5.6],[0.0,2.4,-7.8]],
-    [29.29,[0.0,3.6,-6.2],[0.0,2.2,-16.6]],
-    [33.82,[0.6,3.6,-6.2],[0.7,2.2,-16.7]],
-    [40.25,[-0.7,3.6,-6.2],[-0.8,2.2,-16.5]],
+    [29.29,[0.0,3.6,-10.2],[0.0,2.2,-16.6]],
+    [33.82,[0.6,3.6,-10.2],[0.7,2.2,-16.7]],
+    [40.25,[-0.7,3.6,-10.2],[-0.8,2.2,-16.5]],
     [44.96,[-9.0,6.4,15.8],[-18.0,2.5,4.6]],
     [48.7,[-19.4,3.5,15.9],[-19.5,2.2,4.9]],
     [53.67,[-16.4,3.5,15.9],[-16.4,2.2,4.6]],
-    [57.84,[7.0,6.2,15.6],[14.0,2.5,4.8]],
+    [57.84,[10.0,5.6,15.8],[15.5,2.5,4.8]],
     [63.38,[17.2,4.6,16.6],[17.8,2.5,4.7]],
     [68.0,[18.0,6.6,17.6],[18.0,2.6,4.6]],
     [75,[18.0,6.0,17.0],[18.0,2.6,4.6]],

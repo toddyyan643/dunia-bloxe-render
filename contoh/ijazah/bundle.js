@@ -30524,13 +30524,13 @@ void main() {
   var flames = [];
   var flameCols = ["#ff5a00", "#ff8a00", "#ffb300", "#ffd23a", "#fff3a0"];
   for (let i = 0; i < 46; i++) {
-    const h = 0.9 + i * 37 % 10 / 10 * 1.5;
+    const h = 0.55 + i * 37 % 10 / 10 * 0.85;
     const m = new Mesh(
-      new ConeGeometry(0.16 + i * 13 % 5 * 0.045, h, 7),
+      new ConeGeometry(0.11 + i * 13 % 5 * 0.03, h, 7),
       new MeshBasicMaterial({
         color: flameCols[i % 5],
         transparent: true,
-        opacity: 0.82,
+        opacity: 0.55,
         blending: AdditiveBlending,
         depthWrite: false
       })
@@ -30540,12 +30540,12 @@ void main() {
     scene.add(m);
     flames.push({ m, seed: i * 1.618, r, a, h });
   }
-  var EMBERS = 90;
+  var EMBERS = 45;
   var emberGeo = new BufferGeometry();
   emberGeo.setAttribute("position", new BufferAttribute(new Float32Array(EMBERS * 3), 3));
   var embers = new Points(emberGeo, new PointsMaterial({
     color: "#ffb300",
-    size: 0.09,
+    size: 0.06,
     transparent: true,
     opacity: 0.95,
     blending: AdditiveBlending,
@@ -30577,7 +30577,7 @@ void main() {
       f.m.position.y = 0.5 + f.h * f.m.scale.y / 2;
       f.m.rotation.z = sway * 0.9;
       f.m.rotation.y = t * 2 + f.seed;
-      f.m.material.opacity = 0.82 * alive;
+      f.m.material.opacity = 0.55 * alive;
     }
     const pos = emberGeo.attributes.position;
     for (let i = 0; i < EMBERS; i++) {
@@ -30605,7 +30605,7 @@ void main() {
       sm.m.scale.set(sc, sc * 0.8, sc);
       sm.m.material.opacity = 0.3 * (1 - life) * alive;
     }
-    fireLight.intensity = 62 * flick * alive * (1 - burn * 0.3);
+    fireLight.intensity = 34 * flick * alive * (1 - burn * 0.3);
     const pp = paperGeo.attributes.position;
     for (let i = 0; i < pp.count; i++) {
       const bx = paperBase[i * 3], by = paperBase[i * 3 + 1];
@@ -30903,13 +30903,13 @@ void main() {
       [14.93, [-2.2, 3.5, 6.9], [-2.4, 2.2, -5]],
       [19.71, [-0.7, 3.5, 6.9], [-0.8, 2.2, -4.8]],
       [25.24, [0, 6.4, 5.6], [0, 2.4, -7.8]],
-      [29.29, [0, 3.6, -6.2], [0, 2.2, -16.6]],
-      [33.82, [0.6, 3.6, -6.2], [0.7, 2.2, -16.7]],
-      [40.25, [-0.7, 3.6, -6.2], [-0.8, 2.2, -16.5]],
+      [29.29, [0, 3.6, -10.2], [0, 2.2, -16.6]],
+      [33.82, [0.6, 3.6, -10.2], [0.7, 2.2, -16.7]],
+      [40.25, [-0.7, 3.6, -10.2], [-0.8, 2.2, -16.5]],
       [44.96, [-9, 6.4, 15.8], [-18, 2.5, 4.6]],
       [48.7, [-19.4, 3.5, 15.9], [-19.5, 2.2, 4.9]],
       [53.67, [-16.4, 3.5, 15.9], [-16.4, 2.2, 4.6]],
-      [57.84, [7, 6.2, 15.6], [14, 2.5, 4.8]],
+      [57.84, [10, 5.6, 15.8], [15.5, 2.5, 4.8]],
       [63.38, [17.2, 4.6, 16.6], [17.8, 2.5, 4.7]],
       [68, [18, 6.6, 17.6], [18, 2.6, 4.6]],
       [75, [18, 6, 17], [18, 2.6, 4.6]]

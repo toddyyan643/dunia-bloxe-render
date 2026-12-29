@@ -10,6 +10,6 @@ if [ "$COUNT" -ne 1800 ]; then
   exit 1
 fi
 ffmpeg -y -framerate 24 -i frames/f%05d.jpg -i contoh/guru/audio_final.wav \
-  -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p -r 24 -c:a aac -shortest dunia-bloxe-film-guru.mp4
+  -c:v libx264 -crf 16 -preset medium -tune animation -g 48 -pix_fmt yuv420p -r 24 -c:a aac -shortest dunia-bloxe-film-guru.mp4
 ls -lh dunia-bloxe-film-guru.mp4
 echo "MP4 JADI: dunia-bloxe-film-guru.mp4"

@@ -293,7 +293,7 @@ const exProps=extras.map((a,i)=>{
 function place(a:Actor,x:number,z:number,ry:number,pose:Pose,f:Face,bounce=0){
   const jump=Math.hypot(x-a.body.pos.x,z-a.body.pos.z);
   if(!a.placed||jump>2.6){a.body.pos.x=x;a.body.pos.z=z;a.body.vel.x=0;a.body.vel.z=0;a.body.y=0;a.body.vy=0;}
-  a.body.target={x,z};a.body.hopHeight=bounce;
+  a.body.target={x,z:z+(((a as any).boost as number)||0)};a.body.hopHeight=bounce;
   a.ry=ry;a.pose=pose;a.face=f;a.placed=true;a.walking=false;a.c.root.visible=true;
 }
 function placeWalk(a:Actor,x:number,z:number,ry:number,f:Face,arms:WalkArms="swing"){
@@ -330,7 +330,6 @@ function applyPhysics(t:number){
     a.blob.visible=a.c.root.visible;
     a.blob.position.set(a.body.pos.x,0.16,a.body.pos.z);
     const bs=Math.max(0.55,1-a.body.y*0.55);a.blob.scale.set(bs,bs,1);
-    a.c.root.rotation.y=a.ry;
     if(a.walking){
       const prev=(a as any).prevPos as {x:number;z:number}|undefined;
       let dd=prev?Math.hypot(a.body.pos.x-prev.x,a.body.pos.z-prev.z):0;
@@ -339,7 +338,27 @@ function applyPhysics(t:number){
     }else a.walk.amp*=0.8;
     (a as any).prevPos={x:a.body.pos.x,z:a.body.pos.z};
     const blink=Math.sin(t*0.9+a.seed*3)>0.985?0.08:1;
-    a.c.setPose(a.pose);a.c.drawFace({...a.face,lid:Math.min(a.face.lid,blink)});
+    // blend pose 0,35 dtk agar pergantian pose antar adegan tidak menyentak;
+    // rotasi badan dihaluskan agar tidak snap.
+    const disp=(a as any).dispPose as Pose|undefined;
+    if(!disp||a.walking){(a as any).dispPose=a.pose;(a as any).poseFrom=a.pose;(a as any).poseT=1;}
+    else{
+      if((a as any).poseTarget!==a.pose){(a as any).poseFrom=disp;(a as any).poseTarget=a.pose;(a as any).poseT=0;}
+      (a as any).poseT=Math.min(1,((a as any).poseT as number)+frameDt/0.35);
+      const k0=(a as any).poseT as number,kk=k0*k0*(3-2*k0);
+      const from=(a as any).poseFrom as Pose,to=a.pose;
+      const bl=(x:number[],y:number[])=>x.map((v,j)=>v+(y[j]-v)*kk);
+      (a as any).dispPose={armL:bl(from.armL,to.armL),armR:bl(from.armR,to.armR),
+        legL:bl(from.legL,to.legL),legR:bl(from.legR,to.legR),
+        torso:bl(from.torso,to.torso),head:bl(from.head,to.head),
+        hipY:from.hipY+(to.hipY-from.hipY)*kk};
+    }
+    const ryPrev=(a as any).ryDisp as number|undefined;
+    if(ryPrev===undefined)(a as any).ryDisp=a.ry;
+    else{let d=a.ry-ryPrev;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+      (a as any).ryDisp=ryPrev+d*Math.min(1,frameDt*7);}
+    a.c.root.rotation.y=(a as any).ryDisp;
+    a.c.setPose((a as any).dispPose);a.c.drawFace({...a.face,lid:Math.min(a.face.lid,blink)});
     a.placed=false;
   }
   (window as any).physicsStats={collisions:world.collisions,maxPenetration:world.maxPenetration()};
@@ -348,10 +367,10 @@ const pointDoorPose=P({armR:[-1.5,0.15,-0.05],armL:[0.2,0.4,-0.7],torso:[0.08,0.
 const sternPose=P({armL:[0.15,0.85,-1.15],armR:[0.15,0.85,-1.15],torso:[0.05,0,0],head:[0.12,0,0]});
 const bowPose=P({torso:[0.42,0,0],head:[0.3,0,0],armL:[0.1,0.15,-0.1],armR:[0.1,0.15,-0.1]});
 const shockPose=P({armL:[-0.7,0.2,-2.2],armR:[-0.7,0.2,-2.2],torso:[-0.12,0,0],head:[-0.15,0,0]});
-const wavePose=(t:number,s:number):Pose=>P({armR:[-2.7,0.2,-0.3+Math.sin(t*7+s)*0.55],armL:[0.35,0.3,-0.5]});
+const wavePose=(t:number,s:number):Pose=>P({armR:[-2.45,0.2,-0.3],armL:[0.35,0.3,-0.5]}); // tangan terangkat diam, tanpa gelombang
 const holdPaperPose=P({armL:[-0.85,0.25,-0.55],armR:[-0.7,0.15,-0.75],torso:[0.08,0,0]});
-const tremblePose=(t:number):Pose=>P({armL:[-0.85+Math.sin(t*22)*0.05,0.25,-0.55+Math.sin(t*19)*0.06],
-  armR:[-0.7+Math.sin(t*24)*0.05,0.15,-0.75],torso:[0.16,0,Math.sin(t*17)*0.02],head:[0.2,0,0.06]});
+const tremblePose=(t:number):Pose=>P({armL:[-0.85+Math.sin(t*8.5)*0.04,0.25,-0.55+Math.sin(t*7.3)*0.05],
+  armR:[-0.7+Math.sin(t*9.1)*0.04,0.15,-0.75],torso:[0.16,0,Math.sin(t*6.7)*0.015],head:[0.2,0,0.06]});
 const checkPose=P({armR:[-1.35,0.05,-0.12],armL:[0.2,0.3,-0.5],torso:[0.14,0,0],head:[0.18,0,0]});
 const stoopPose=P({torso:[0.28,0,0],head:[0.1,0,0],armL:[0.3,0.3,-0.5],armR:[-0.9,0.1,-0.4]});
 const wipePose=(t:number,s:number):Pose=>P({armR:[-0.55,0.1,-2.35+Math.sin(t*3+s)*0.25],armL:[-0.6,0.25,-0.55],head:[0.18,0,0.08]});
@@ -388,12 +407,25 @@ function wrap(str:string,maxW:number,size:number):string[]{
 }
 type CamKey=[number,[number,number,number],[number,number,number]];
 function camPath(t:number,keys:CamKey[]):[[number,number,number],[number,number,number]]{
+  // Spline Hermite Catmull-Rom: kecepatan kamera kontinu (C1) antar keyframe,
+  // tidak ada stop-start/getaran di sambungan segmen seperti smoothstep per segmen.
   if(t<=keys[0][0])return[keys[0][1],keys[0][2]];
-  for(let i=1;i<keys.length;i++){if(t<keys[i][0]){
-    const[t0,p0,l0]=keys[i-1],[t1,p1,l1]=keys[i];const k=seg(t,t0,t1);
-    const mix3=(a:number[],b:number[]):[number,number,number]=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)];
-    return[mix3(p0,p1),mix3(l0,l1)];}}
-  const last=keys[keys.length-1];return[last[1],last[2]];
+  const last=keys[keys.length-1];
+  if(t>=last[0])return[last[1],last[2]];
+  let i=1;while(t>=keys[i][0])i++;
+  const[t0,p0,l0]=keys[i-1],[t1,p1,l1]=keys[i];
+  const pa=keys[Math.max(0,i-2)],pb=keys[Math.min(keys.length-1,i+1)];
+  const dt=t1-t0,u=(t-t0)/dt;
+  const herm=(a:number[],b:number[],aa:number[],bb:number[],ta:number,tb:number):[number,number,number]=>{
+    const out:[number,number,number]=[0,0,0];
+    for(let c=0;c<3;c++){
+      const m0=0.45*(b[c]-aa[c])/(t1-ta)*dt, m1=0.72*(bb[c]-a[c])/(tb-t0)*dt;
+      const u2=u*u,u3=u2*u;
+      out[c]=(2*u3-3*u2+1)*a[c]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*b[c]+(u3-u2)*m1;
+    }
+    return out;
+  };
+  return[herm(p0,p1,pa[1],pb[1],pa[0],pb[0]),herm(l0,l1,pa[2],pb[2],pa[0],pb[0])];
 }
 // sorot/fokus kamera berpindah sesekali ke lawan bicara/benda (rack focus ala dracin)
 const FOCUS:CamKey[]=[
@@ -401,19 +433,19 @@ const FOCUS:CamKey[]=[
   [5.95,[0,0,0],[1.8,3.1,-5.2]],[8.6,[0,0,0],[1.8,3.1,-5.2]],[9.3,[0,0,0],[-1.2,3.0,-4.2]],
   [11.05,[0,0,0],[-1.2,3.0,-4.2]],[13.6,[0,0,0],[-1.2,2.3,-4.0]],[14.3,[0,0,0],[1.8,3.1,-5.2]],
   [15.93,[0,0,0],[3.6,3.0,-3.4]],[18.2,[0,0,0],[3.6,3.0,-3.4]],[18.9,[0,0,0],[-1.2,3.0,-4.2]],
-  [19.94,[0,0,0],[-5.6,3.0,-3.6]],[22.4,[0,0,0],[-5.6,3.0,-3.6]],[23.1,[0,0,0],[1.8,3.1,-5.2]],
+  [19.94,[0,0,0],[-4.3,3.0,-3.7]],[22.4,[0,0,0],[-4.3,3.0,-3.7]],[23.1,[0,0,0],[1.8,3.1,-5.2]],
   [24.05,[0,0,0],[1.8,3.1,-5.2]],[26.2,[0,0,0],[1.8,3.1,-5.2]],[26.9,[0,0,0],[-1.2,2.5,-4.1]],
   [28.96,[0,0,0],[-1.2,3.0,-4.2]],[31.2,[0,0,0],[-1.2,3.0,-4.2]],[31.9,[0,0,0],[1.8,3.1,-5.2]],
   [33.11,[0,0,0],[1.2,3.0,-3.2]],[35.8,[0,0,0],[1.2,3.0,-3.2]],[36.5,[0,0,0],[1.2,3.1,-4.4]],
   [38.22,[0,0,0],[-4.2,2.8,-1.4]],[40.8,[0,0,0],[-4.2,2.8,-1.4]],[41.5,[0,0,0],[-1.2,3.0,-4.2]],
   [43.29,[0,0,0],[-1.2,2.4,-4.0]],[46.39,[0,0,0],[-1.2,3.0,-4.2]],[49.2,[0,0,0],[-1.2,3.0,-4.2]],
   [49.9,[0,0,0],[1.8,3.1,-5.2]],[51.15,[0,0,0],[1.8,3.1,-5.2]],[53.8,[0,0,0],[1.8,3.1,-5.2]],
-  [54.5,[0,0,0],[-1.2,3.0,-4.2]],[55.84,[0,0,0],[-5.6,3.0,-3.6]],[58.4,[0,0,0],[-5.6,3.0,-3.6]],
+  [54.5,[0,0,0],[-1.2,3.0,-4.2]],[55.84,[0,0,0],[-4.3,3.0,-3.7]],[58.4,[0,0,0],[-4.3,3.0,-3.7]],
   [59.1,[0,0,0],[DOOR.x,3.4,-7.6]],[60.99,[0,0,0],[0.6,3.0,-4.4]],[66,[0,0,0],[DOOR.x,3.0,-7.4]],
   [75,[0,0,0],[2.6,3.0,-4.2]],
 ];
 const POS:{[k:string]:[number,number]}={
-  nadia:[-1.2,-4.2],ratna:[1.8,-5.2],raka:[3.6,-3.4],lastri:[-5.6,-3.6],
+  nadia:[-1.2,-4.2],ratna:[1.8,-5.2],raka:[3.6,-3.4],lastri:[-4.3,-3.7],
   pakrt:[1.2,-3.2],nenek:[-4.2,-1.4]};
 function update(t:number){
   let big="";
@@ -422,7 +454,7 @@ function update(t:number){
   pakrtThermo.visible=t>=33.11;
   nenekBag.visible=t>=55.84;
   // murid latar di belakang meja memegang kertas+pensil, menoleh ke pembicara
-  const exPos:[number,number][]=[[-7.9,4.6],[7.9,4.6],[-7.9,8.6],[7.9,8.6]];
+  const exPos:[number,number][]=[[-8.6,-5.2],[8.6,-5.2],[-8.8,-0.8],[8.8,-0.8]];
   extras.forEach((a,i)=>{
     const[x,z]=exPos[i];
     const shocked=t<24;
@@ -432,9 +464,12 @@ function update(t:number){
   const acts:{[k:string]:Actor}={nadia,ratna,raka,lastri,pakrt,nenek};
   const crowd=(speaker:string,present:string[])=>{
     for(const k of Object.keys(POS)){
-      const a=acts[k];
+      const a=acts[k];(a as any).boost=k===speaker?0.55:0;
       if(!present.includes(k)){hide(a);continue;}
-      const[x,z]=POS[k];const[sx,sz]=POS[speaker];
+      let[x,z]=POS[k];const[sx,sz]=POS[speaker];
+      if(k==="pakrt"&&t>=38.22){const kk=seg(t,38.22,39.4);x=lerp(1.2,3.1,kk);z=lerp(-3.2,-1.9,kk);}
+      if(k==="nenek"&&t>=43.29){const kk=seg(t,43.29,44.5);x=lerp(-4.2,-6.8,kk);z=lerp(-1.4,-4.8,kk);}
+      if(k==="raka"&&t>=19.94&&t<24.05){const kk=seg(t,19.94,21.2);x=lerp(6.2,3.6,kk);z=lerp(0.6,-3.4,kk);}
       const ry=k===speaker?faceTo(x,z,k==="ratna"?-1.2:1.8,k==="ratna"?-4.2:-5.2):faceTo(x,z,sx,sz);
       let pose=holdPaperPose,f=face("flat",0.15);
       if(k==="nadia"){pose=tremblePose(t);f=face("wavy",-0.6);}
@@ -468,17 +503,19 @@ function update(t:number){
   }else if(t<19.94){ // Raka membela; Bu Lastri masuk berjalan dari kiri
     big="SELALU JUARA KELAS!";
     crowd("raka",["nadia","ratna","raka"]);
-    place(raka,...POS.raka,faceTo(...POS.raka,1.8,-5.2),
-      P({armR:[-1.45,0.1,-0.1],armL:[-0.8,0.25,-0.55],torso:[0.12,0,0]}),face("shout",0.5,0.85));
+    {const kk=seg(t,15.93,17.0);const rx=lerp(3.6,6.2,kk),rz=lerp(-3.4,0.6,kk);
+     if(kk<1)placeWalk(raka,rx,rz,faceTo(rx,rz,1.8,-5.2),face("shout",0.5,0.85));
+     else place(raka,rx,rz,faceTo(rx,rz,1.8,-5.2),
+      P({armR:[-1.45,0.1,-0.1],armL:[-0.8,0.25,-0.55],torso:[0.12,0,0]}),face("shout",0.5,0.85));}
     const k=seg(t,17.2,19.8);
-    const lx=lerp(-9.6,-5.6,k),lz=lerp(1.8,-3.6,k);
+    const lx=lerp(-9.6,-4.3,k),lz=lerp(1.8,-3.7,k);
     if(t>17.2)placeWalk(lastri,lx,lz,faceTo(lx,lz,1.8,-5.2),face("flat",0.4));
     else hide(lastri);
   }else if(t<24.05){ // Bu Lastri menegur memegang buku
     crowd("lastri",["nadia","ratna","raka","lastri"]);
     place(lastri,...POS.lastri,faceTo(...POS.lastri,1.8,-5.2),
       P({armR:[-1.4,0.1,-0.1],armL:[-0.7,0.25,-0.6]}),face("flat",0.7));
-    place(ratna,...POS.ratna,faceTo(...POS.ratna,-5.6,-3.6),sternPose,face("flat",0.6));
+    place(ratna,...POS.ratna,faceTo(...POS.ratna,-4.3,-3.7),sternPose,face("flat",0.6));
   }else if(t<28.96){ // Guru: tangan gemetar wajah pucat; Pak RT masuk lewat pintu
     big="WAJAHNYA PUCAT!";
     crowd("ratna",["nadia","ratna","raka","lastri"]);
@@ -526,9 +563,9 @@ function update(t:number){
     big="ANTAR KE UKS!";
     crowd("lastri",ALL);
     place(lastri,...POS.lastri,faceTo(...POS.lastri,DOOR.x,-7.6),pointDoorPose,face("smile",-0.4));
-    place(nadia,...POS.nadia,faceTo(...POS.nadia,-5.6,-3.6),
+    place(nadia,...POS.nadia,faceTo(...POS.nadia,-4.3,-3.7),
       P({armL:[0.3,0.35,-0.55],armR:[-0.6,0.2,-0.6]}),face("smile",-0.5));
-    place(ratna,...POS.ratna,faceTo(...POS.ratna,-5.6,-3.6),base(),face("smile",-0.5));
+    place(ratna,...POS.ratna,faceTo(...POS.ratna,-4.3,-3.7),base(),face("smile",-0.5));
   }else{ // penutup: Nadia pegang gagang, buka pintu, masuk UKS lega, kelompok melambai
     big=t<67?"GURU PENYELAMAT":"CEPAT SEMBUH, NADIA";
     const wave=t>70.6;
@@ -552,12 +589,12 @@ function update(t:number){
       else place(a,x1,z1,0.1,wavePose(t,s),face("grin",-0.4));
     };
     follow(ratna,1.8,-5.2,2.6,-4.9,1);
-    follow(lastri,-5.6,-3.6,-0.6,-4.6,7);
+    follow(lastri,-4.3,-3.7,-0.6,-4.6,7);
     follow(raka,3.6,-3.4,3.9,-2.5,3);
     follow(pakrt,1.2,-3.2,0.9,-3.1,9);
     follow(nenek,-4.2,-1.4,-3.0,-3.3,11);
     extras.forEach((a,i)=>{
-      const[x,z]=[[-7.9,4.6],[7.9,4.6],[-7.9,8.6],[7.9,8.6]][i];
+      const[x,z]=[[-8.6,-5.2],[8.6,-5.2],[-8.8,-0.8],[8.8,-0.8]][i];
       if(wave)place(a,x,z,faceTo(x,z,DOOR.x,-8),wavePose(t,i*2+2),face("grin",-0.4));
     });
   }
@@ -567,48 +604,45 @@ function update(t:number){
   applyPhysics(t);
   // ===== Kamera dracin: zoom muka pembicara, fokus berpindah, banyak sisi =====
   const CIN:CamKey[]=[
-    [0,[-4.6,5.2,9.5],[0.4,2.9,-4.8]],[3.2,[2.6,4.2,5.2],[1.4,3.0,-5.0]],
-    [5.95,[3.1,3.9,3.6],[1.7,3.05,-5.1]],                              // push-in hook guru menunjuk pintu
-    [6.45,[-0.6,3.7,2.6],[1.8,3.1,-5.2]],[9.2,[-0.9,3.65,2.2],[1.8,3.1,-5.2]], // zoom muka Bu Ratna
-    [9.7,[2.9,3.6,1.4],[-1.2,3.0,-4.2]],[11.05,[2.7,3.55,1.1],[-1.2,3.0,-4.2]], // fokus pindah Nadia
-    [11.55,[1.6,3.6,2.4],[-1.2,3.0,-4.2]],[14.2,[1.35,3.5,1.9],[-1.2,2.95,-4.2]], // zoom muka Nadia+kertas
-    [14.7,[-0.8,3.6,3.2],[1.8,3.1,-5.2]],[15.93,[-1.0,3.55,2.9],[1.8,3.1,-5.2]],
-    [16.4,[5.8,3.6,0.8],[3.6,3.0,-3.4]],[18.6,[5.6,3.5,0.5],[3.6,3.0,-3.4]],   // zoom muka Raka sisi kanan
-    [19.1,[0.6,6.6,7.5],[0.2,2.4,-4.2]],[19.94,[0.2,6.3,7.9],[-0.6,2.4,-4.0]], // high angle kelas
-    [20.45,[-1.8,3.6,2.8],[-5.6,3.0,-3.6]],[22.8,[-2.1,3.5,2.4],[-5.6,3.0,-3.6]], // zoom muka Bu Lastri
-    [23.3,[-6.8,3.8,3.6],[-4.6,3.0,-4.0]],[24.05,[-7.0,3.75,3.3],[-4.4,3.0,-4.1]], // orbit sisi kiri
-    [24.55,[4.2,1.8,0.6],[1.8,3.25,-5.2]],[26.8,[4.0,1.65,0.3],[1.8,3.3,-5.2]],  // low angle heroik guru
-    [27.3,[1.9,2.7,0.2],[-1.2,2.5,-4.1]],[28.96,[1.7,2.6,-0.1],[-1.2,2.45,-4.1]], // zoom tangan gemetar+kertas
-    [29.45,[-3.9,3.6,1.6],[-1.2,3.0,-4.2]],[31.6,[-4.1,3.5,1.3],[-1.2,3.0,-4.2]], // reverse Nadia sisi kiri
-    [32.1,[4.8,3.7,1.2],[1.2,3.0,-3.2]],[33.11,[4.5,3.6,0.9],[1.2,3.0,-3.2]],    // Pak RT tiba
-    [33.6,[4.0,3.3,0.4],[0.4,2.9,-3.8]],[36.2,[3.8,3.0,0.1],[0.2,2.85,-3.9]],    // zoom termometer
-    [36.7,[-2.6,3.6,3.4],[0.4,2.95,-4.3]],[38.22,[-2.8,3.55,3.1],[0.2,2.95,-4.3]], // over-shoulder
-    [38.7,[-1.4,3.3,2.6],[-4.2,2.8,-1.4]],[41.2,[-1.7,3.25,2.3],[-4.2,2.8,-1.4]],  // zoom muka nenek
-    [41.7,[-6.9,3.7,3.4],[-3.8,2.85,-2.2]],[43.29,[-6.6,3.6,3.1],[-3.6,2.85,-2.4]], // orbit nenek
-    [43.75,[1.5,3.3,1.2],[-1.2,2.7,-4.2]],[46.39,[1.3,3.2,0.9],[-1.2,2.65,-4.2]],   // Nadia terdiam+kertas
-    [46.9,[1.7,3.6,2.6],[-1.2,3.0,-4.2]],[49.6,[1.45,3.5,2.1],[-1.2,2.95,-4.2]],    // zoom muka Nadia minta maaf
-    [50.1,[-0.9,3.6,2.8],[1.8,3.1,-5.2]],[51.15,[-1.1,3.55,2.5],[1.8,3.1,-5.2]],
-    [51.65,[-0.7,3.6,2.4],[1.8,3.1,-5.2]],[54.2,[-1.0,3.65,2.9],[1.5,3.05,-5.0]],   // reverse guru lembut orbit
-    [54.7,[2.8,3.7,3.4],[0.4,3.0,-4.7]],[55.84,[2.6,3.65,3.1],[0.3,3.0,-4.7]],
-    [56.35,[-2.6,3.6,0.2],[-5.6,3.0,-3.6]],[58.8,[-2.9,3.5,-0.1],[-5.6,3.0,-3.6]],   // zoom muka Bu Lastri UKS
-    [59.3,[-5.4,4.6,6.8],[-1.0,2.8,-4.4]],[60.99,[-4.8,4.4,6.4],[-0.4,2.8,-4.6]],   // wide kelas+pintu
-    [61.5,[1.2,3.8,3.8],[2.4,2.9,-5.4]],[64.6,[3.4,3.9,1.8],[5.6,2.9,-6.6]],       // tracking Nadia ke pintu
-    [65.1,[9.6,4.2,-1.6],[6.4,2.9,-7.4]],[67.4,[9.6,4.2,-0.8],[6.4,2.9,-7.8]],     // close-up gagang/pintu/masuk
-    [69.6,[2.2,5.2,6.5],[3.4,2.9,-5.6]],
-    [75,[0.8,6.4,11.5],[3.6,2.9,-5.2]],                                            // pull-back melambai
+    // Shot dialog utama dari depan: 2 aktor bicara bersama dalam frame, wajah
+    // keduanya terlihat profil/depan-samping, jarak wajah dijaga, tidak ada
+    // kepala/punggung/bahu di foreground. Pembicara jadi utama lewat titik
+    // tatap bergeser ke pembicara + push-in lambat + aktor maju 0,55 unit.
+    // Wide banyak murid secukupnya, aktor pendukung berlapis di latar/samping.
+    [0,[-8.5,5.5,20.6],[0.4,2.9,-4.8]],[3.2,[1.2,4.8,12.5],[0.8,2.8,-4.9]],
+    [5.95,[0.6,4.1,7.6],[0.5,2.6,-4.8]],                                    // wide hook -> two-shot
+    [7.0,[-0.1,3.8,5.9],[0.9,2.4,-4.8]],[9.2,[0.0,3.75,5.4],[1.0,2.4,-4.8]], // Ratna bicara, Nadia di frame
+    [10.2,[0.7,3.8,5.9],[-0.3,2.4,-4.7]],[14.8,[0.6,3.75,5.3],[-0.4,2.4,-4.7]], // Nadia bicara lama
+    [15.9,[1.2,4.4,7.5],[1.8,2.6,-3.6]],                                    // wide transisi Raka maju
+    [16.9,[-3.6,3.8,3.9],[4.0,2.4,-2.3]],[18.9,[-3.2,3.75,3.6],[4.1,2.4,-2.3]], // two-shot Raka-Ratna
+    [19.9,[0.4,6.4,14.5],[0.0,2.5,-4.2]],                                   // wide banyak murid
+    [20.9,[-2.0,3.9,8.6],[-2.6,2.4,-4.4]],[23.4,[-1.95,3.85,8.1],[-2.65,2.4,-4.4]], // two-shot Lastri-Ratna
+    [24.6,[-0.2,3.4,6.0],[0.8,2.5,-4.8]],[26.8,[-0.1,3.35,5.5],[0.9,2.5,-4.8]],   // Ratna pucat, Nadia frame
+    [27.8,[0.9,3.6,5.2],[-0.5,2.4,-4.4]],[28.9,[0.85,3.55,4.95],[-0.55,2.4,-4.4]], // reaksi Nadia sebentar
+    [30.0,[0.7,3.8,5.9],[-0.3,2.4,-4.7]],[32.6,[0.6,3.75,5.35],[-0.4,2.4,-4.7]],   // Nadia menyangkal
+    [33.7,[0.5,3.8,6.6],[0.3,2.4,-3.7]],[36.6,[0.45,3.75,6.1],[0.35,2.4,-3.7]],    // two-shot PakRT-Nadia termometer
+    [37.5,[0.8,3.7,5.6],[-0.4,2.4,-4.5]],[38.2,[0.75,3.7,5.45],[-0.45,2.4,-4.5]],  // reaksi Nadia
+    [39.2,[-1.6,3.8,8.2],[-3.0,2.35,-2.8]],[42.4,[-1.55,3.75,7.7],[-3.05,2.35,-2.8]], // two-shot Nenek-Nadia lama
+    [43.6,[0.7,3.8,5.9],[-0.3,2.4,-4.7]],[49.9,[0.55,3.75,5.15],[-0.45,2.4,-4.7]],   // Nadia terdiam->maaf
+    [51.0,[-0.1,3.8,5.9],[0.9,2.4,-4.8]],[54.6,[0.0,3.75,5.3],[1.0,2.4,-4.8]],     // Ratna lembut
+    [55.6,[0.3,4.6,9.5],[0.2,2.7,-4.6]],                                    // wide secukupnya
+    [56.7,[-2.0,3.9,8.8],[-2.6,2.4,-4.2]],[58.9,[-1.95,3.85,8.3],[-2.65,2.4,-4.2]], // Lastri antar UKS, Nadia frame
+    [60.0,[-6.5,5.2,14.5],[0.6,2.8,-4.8]],[60.99,[-5.8,5.0,13.8],[1.0,2.8,-4.9]],  // wide kelas+pintu
+    [61.9,[1.1,3.9,4.9],[2.4,2.9,-5.4]],[64.6,[3.1,4.0,2.8],[5.6,2.9,-6.6]],      // tracking Nadia ke pintu
+    [65.4,[10.0,4.35,-0.9],[6.4,2.9,-7.4]],[67.4,[10.0,4.35,0.0],[6.4,2.9,-7.8]], // pintu UKS
+    [69.6,[2.1,5.5,8.0],[3.4,2.9,-5.6]],
+    [75,[0.5,6.8,13.5],[3.6,2.9,-5.2]],                                     // penutup berdiri tersenyum, tanpa gelombang
   ];
-  const[cp0,cl]=camPath(t,CIN);
-  const pull=t<61?1.78:1.12;
-  const cp:[number,number,number]=[cl[0]+(cp0[0]-cl[0])*pull,cl[1]+(cp0[1]-cl[1])*Math.min(pull,1.15),cl[2]+(cp0[2]-cl[2])*pull];
-  camera.position.set(cp[0],cp[1],cp[2]);camera.lookAt(cl[0],cl[1],cl[2]);
+  const[cp,cl]=camPath(t,CIN);
+  camera.position.set(Math.max(-10.6,Math.min(10.6,cp[0])),cp[1],Math.max(-7.35,cp[2]));camera.lookAt(cl[0],cl[1],cl[2]);
   const[,fp]=camPath(t,FOCUS);
   (window as any).focusPoint=fp;
   return big;
 }
 
-const blurCanvas=document.createElement("canvas");blurCanvas.width=270;blurCanvas.height=480;
+const blurCanvas=document.createElement("canvas");blurCanvas.width=360;blurCanvas.height=640;
 const blurCtx=blurCanvas.getContext("2d")!;
-const sharpCanvas=document.createElement("canvas");sharpCanvas.width=1000;sharpCanvas.height=1450;
+const sharpCanvas=document.createElement("canvas");sharpCanvas.width=720;sharpCanvas.height=1280;
 const sharpCtx=sharpCanvas.getContext("2d")!;
 const maskSprite=document.createElement("canvas");maskSprite.width=512;maskSprite.height=512;
 {const mg=maskSprite.getContext("2d")!;
@@ -624,19 +658,17 @@ const maskSprite=document.createElement("canvas");maskSprite.width=512;maskSprit
     const v=new THREE.Vector3(fp[0],fp[1],fp[2]).project(camera);
     const fx=(v.x*0.5+0.5)*W,fy=(-v.y*0.5+0.5)*H;
     const dist=camera.position.distanceTo(new THREE.Vector3(fp[0],fp[1],fp[2]));
-    const rx=Math.max(215,Math.min(435,1950/dist)),ry=rx*1.45;
+    const rx=Math.max(250,Math.min(460,2100/dist)),ry=rx*1.45;
     blurCtx.imageSmoothingEnabled=true;blurCtx.imageSmoothingQuality="high";
-    blurCtx.drawImage(renderer.domElement,0,0,270,480);
+    blurCtx.drawImage(renderer.domElement,0,0,360,640);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";
-    g.drawImage(blurCanvas,-10,-10,W+20,H+20);
-    const bx=Math.max(0,Math.floor(fx-rx)),by=Math.max(0,Math.floor(fy-ry));
-    const bw=Math.min(W,Math.ceil(fx+rx))-bx,bh=Math.min(H,Math.ceil(fy+ry))-by;
+    g.drawImage(blurCanvas,-6,-6,W+12,H+12);
     sharpCtx.globalCompositeOperation="source-over";
-    sharpCtx.clearRect(0,0,bw,bh);
-    sharpCtx.drawImage(renderer.domElement,bx,by,bw,bh,0,0,bw,bh);
+    sharpCtx.clearRect(0,0,W,H);
+    sharpCtx.drawImage(renderer.domElement,0,0,W,H);
     sharpCtx.globalCompositeOperation="destination-in";
-    sharpCtx.drawImage(maskSprite,fx-rx-bx,fy-ry-by,rx*2,ry*2);
-    g.drawImage(sharpCanvas,0,0,bw,bh,bx,by,bw,bh);
+    sharpCtx.drawImage(maskSprite,fx-rx,fy-ry,rx*2,ry*2);
+    g.drawImage(sharpCanvas,0,0);
   }else g.drawImage(renderer.domElement,0,0,W,H);
   g.save();const grad=g.createLinearGradient(0,0,0,196);grad.addColorStop(0,"rgba(0,0,0,0.46)");grad.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=grad;g.fillRect(0,0,W,196);g.restore();
   text("GURU INI MENGUSIR MURID",W/2,44,40,"#ffd21f","#c1121f",10);
@@ -651,6 +683,6 @@ const maskSprite=document.createElement("canvas");maskSprite.width=512;maskSprit
     lines.forEach((ln,i)=>{g.font=`700 ${size}px Arial, sans-serif`;g.textAlign="center";g.textBaseline="middle";
       g.fillStyle="#ffffff";g.fillText(ln,W/2,boxY+padY+lh/2+i*lh);});
   }
-  return out.toDataURL("image/jpeg",0.97);
+  return out.toDataURL("image/jpeg",0.98);
 };
 (window as any).ready=true;

@@ -1,0 +1,10 @@
+{
+  "name": "dunia-bloxe-skill",
+  "private": true,
+  "description": "Engine film animasi Three.js DUNIA BLOXE",
+  "dependencies": {
+    "three": "^0.188.0",
+    "puppeteer-core": "^23.0.0",
+    "esbuild": "^0.24.0"
+  }
+}

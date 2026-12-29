@@ -29972,7 +29972,7 @@ void main() {
   var sun = new DirectionalLight("#ffcf96", 2.1);
   sun.position.set(-18, 20, 16);
   scene.add(sun);
-  var camera = new PerspectiveCamera(50, 9 / 16, 0.1, 300);
+  var camera = new PerspectiveCamera(55, 9 / 16, 0.1, 300);
   var fill = new DirectionalLight("#ffffff", 0.9);
   fill.position.set(1, 2, 3);
   camera.add(fill, fill.target);
@@ -30473,7 +30473,7 @@ void main() {
   }
   var SETS = [
     { t: 0, pos: { raka: [-1.6, -4.6], dedi: [1.7, -5], lastri: [-4.4, -5.2] } },
-    { t: 18.55, pos: { raka: [-1.3, -14.6], dedi: [1.4, -15], lastri: [-4.2, -15.2] } },
+    { t: 18.55, pos: { raka: [-1.3, -16.4], dedi: [1.4, -16.8], lastri: [-4.2, -17] } },
     { t: 36.73, pos: { raka: [-1.6, 5.6], dedi: [1.7, 5.2], lastri: [-5, 5] } },
     { t: 48.59, pos: { raka: [16.3, 4.9], dedi: [19.7, 4.5], lastri: [13, 4.3] } }
   ];
@@ -30585,88 +30585,34 @@ void main() {
     doorPivot.rotation.y = seg(t, 19.8, 21.2) * (1 - seg(t, 23.2, 24.6)) * 1.7 + seg(t, 38, 39.4) * (1 - seg(t, 41.4, 42.8)) * 1.7;
     applyPhysics(t);
     const CIN = [
-      // Dibuka close-up emosi kuat, insert HP, lalu pull-back naik ke wide lokasi.
-      // Shot berganti tiap 2-4 detik: close-up reaksi, medium dialog, wide,
-      // high-angle, low-angle ringan, insert benda penting. Spline C1 halus
-      // tanpa kamera kejut/gelombang pixel, selalu dari depan, Raka disorot.
+      // v2: full body bergantian pembicara -> lawan akting -> karakter lain,
+      // gerakan lambat dracin, shot ditahan 3-5 detik, spline C1 halus.
       [0, [-0.55, 3.7, -0.7], [-1.35, 3.05, -4.6]],
-      // close-up Raka emosi
-      [1.15, [-0.35, 3.5, -1.1], [-1.25, 3.3, -4.45]],
-      // close-up banting HP
-      [2.2, [-0.1, 2.1, -1.5], [-0.45, 0.35, -3.55]],
-      // insert HP jatuh retak
-      [3.3, [-3.6, 6.6, 5.6], [-0.9, 2.7, -4.9]],
-      // pull-back naik wide teras
-      [5.2, [-2.4, 5.7, 6.4], [-0.7, 2.7, -4.9]],
-      // wide 3 aktor
-      [6.3, [0.1, 4, 3.6], [0, 2.6, -4.8]],
-      [8.3, [0.15, 3.9, 3.1], [0.05, 2.6, -4.8]],
-      // medium -> close Raka
-      [9.6, [0.4, 4, 3.6], [0.5, 2.6, -4.9]],
-      [11.7, [0.45, 3.9, 3.1], [0.55, 2.6, -4.9]],
-      // medium -> close Dedi
-      [12.9, [0.2, 2.1, 3.4], [0.1, 3.1, -4.9]],
-      // low-angle ringan
-      [14.6, [-1.4, 4.1, 4.4], [-1.9, 2.6, -4.9]],
-      [16.8, [-1.35, 4, 3.9], [-1.95, 2.6, -4.9]],
-      // Lastri medium->close
-      [18.55, [-1.2, 7, 4.6], [-0.5, 2.6, -6.8]],
-      // high-angle ikut masuk
-      [20.6, [0, 5.2, -3.6], [0, 2.8, -11.5]],
-      // lewat pintu
-      [22.6, [0.1, 4, -8.5], [0, 2.6, -14.8]],
-      [24.9, [0.15, 3.9, -8.8], [0.05, 2.6, -14.8]],
-      // ruang tamu medium->close Raka
-      [26.2, [0.5, 3.9, -8.7], [0.7, 2.6, -14.9]],
-      // close reaksi Dedi
-      [27.6, [0, 4, -8.5], [-0.2, 2.6, -14.8]],
-      [29.9, [0, 3.9, -8.8], [-0.25, 2.6, -14.8]],
-      // Raka medium->close
-      [31.2, [0.2, 2.2, -8.9], [0.1, 3.1, -14.9]],
-      // low-angle ringan ruang tamu
-      [32.6, [-1.4, 4.1, -8.5], [-1.9, 2.6, -14.9]],
-      [34.8, [-1.35, 4, -8.8], [-1.95, 2.6, -14.9]],
-      // Lastri
-      [36, [-0.8, 6.2, -9.2], [-0.5, 2.5, -14.6]],
-      [38.1, [-0.5, 5.6, -8.8], [-0.3, 2.6, -14.2]],
-      // high-angle ruang tamu
-      [38.7, [0.2, 5.6, 13.6], [0.2, 2.8, 3.6]],
-      // whip-pan halus ke wide jalan
-      [40.2, [0.2, 5, 13], [0.2, 2.7, 5]],
-      // wide jalan, aktor keluar rumah
-      [41.2, [0.3, 4, 12.4], [0.4, 2.6, 5.4]],
-      [42.9, [1.15, 3.8, 10.6], [1.35, 2.9, 5.3]],
-      // medium Dedi -> insert HP di telinga
-      [44.5, [0, 4, 12.4], [-0.2, 2.6, 5.5]],
-      [46.6, [0, 3.9, 11.95], [-0.25, 2.6, 5.5]],
-      // Raka medium->close senyum
-      [48, [-0.4, 6.4, 13.2], [1.5, 2.7, 5.2]],
-      // high-angle transisi warung
-      [50.2, [9.5, 6.2, 13.4], [14.5, 2.8, 4.9]],
-      // wide jalan ke warung
-      [52.2, [15.2, 4.6, 12.6], [16.4, 2.7, 4.8]],
-      // wide warung
-      [53.6, [16.4, 4, 12.2], [16.6, 2.6, 4.8]],
-      [55.7, [16.45, 3.9, 11.8], [16.65, 2.6, 4.8]],
-      // Dedi maaf medium->close
-      [57, [16.7, 2.3, 11.9], [17.2, 3.1, 4.8]],
-      // low-angle ringan warung
-      [58.7, [16.9, 4, 12.2], [17.4, 2.6, 4.8]],
-      [60.9, [16.95, 3.9, 11.8], [17.45, 2.6, 4.8]],
-      // Raka medium->close
-      [62.34, [17.2, 4.6, 12.9], [17.8, 2.7, 4.7]],
-      [65.5, [17.7, 6.4, 15.2], [18, 2.9, 4.6]],
-      // pull-back naik wide penutup
-      [69, [18, 7.2, 16.2], [18, 2.9, 4.6]],
-      // high-angle wide akhir
-      [72.5, [18, 6.4, 15.6], [18, 3, 4.6]],
-      [75, [18, 5.8, 15.2], [18, 3, 4.6]]
+      [1.4, [-0.35, 3.5, -1.1], [-1.25, 3.3, -4.45]],
+      [2.6, [-0.1, 2.1, -1.5], [-0.45, 0.35, -3.55]],
+      [4.2, [-3.2, 6.4, 6.2], [-0.9, 2.4, -4.9]],
+      [5.88, [-0.2, 3.5, 6.9], [0, 2.2, -4.8]],
+      [9.17, [0.6, 3.5, 6.9], [0.7, 2.2, -4.9]],
+      [14.27, [-2.2, 3.5, 6.9], [-2.4, 2.2, -5]],
+      [18.55, [-1.2, 6.8, 5.2], [-0.5, 2.4, -7.5]],
+      [22.6, [0, 3.6, -6.2], [0, 2.2, -16.6]],
+      [27.12, [-0.7, 3.6, -6.2], [-0.8, 2.2, -16.5]],
+      [31.97, [-2, 3.6, -6.2], [-2.2, 2.2, -16.8]],
+      [36.73, [0, 5.8, 15.8], [0, 2.5, 4.6]],
+      [40.98, [0.7, 3.5, 16.4], [0.8, 2.2, 5.4]],
+      [44.45, [-0.7, 3.5, 16.4], [-0.8, 2.2, 5.6]],
+      [48.59, [7, 6.2, 15.6], [14, 2.5, 4.8]],
+      [53.43, [17.6, 3.5, 15.8], [17.8, 2.2, 4.7]],
+      [58.31, [16.6, 3.5, 15.8], [16.7, 2.2, 4.9]],
+      [62.34, [17.2, 4.8, 16.6], [17.8, 2.5, 4.7]],
+      [68, [18, 6.6, 17.6], [18, 2.6, 4.6]],
+      [75, [18, 6, 17], [18, 2.6, 4.6]]
     ];
     const [cp, cl] = camPath(t, CIN);
     camera.position.set(cp[0], cp[1], cp[2]);
     camera.lookAt(cl[0], cl[1], cl[2]);
     const [spx, spz] = setPos(t, speaker);
-    window.focusPoint = [spx, 2.9, spz];
+    window.focusPoint = [spx, 2.2, spz];
     return BIG[idx];
   }
   var blurCanvas = document.createElement("canvas");

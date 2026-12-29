@@ -331,7 +331,7 @@ function updateFire(t:number){
     pp.setX(i,bx*(1-burn*0.28));pp.setY(i,by*(1-burn*0.34)-burn*0.22);
   }
   pp.needsUpdate=true;paperGeo.computeVertexNormals();
-  paperMat.color.setRGB(1-burn*0.92,0.96-burn*0.9,0.88-burn*0.84);
+  paperMat.color.setRGB(0.74-burn*0.68,0.66-burn*0.62,0.5-burn*0.47);
   paperMat.emissive.setRGB(burn*0.55*flick,burn*0.16*flick,0);
   seal.visible=burn<0.75;
   burnPaper.rotation.z=Math.sin(t*3.1)*0.03*(1-burn);
@@ -345,6 +345,8 @@ function place(a:Actor,x:number,z:number,ry:number,pose:Pose,f:Face){
 }
 function placeWalk(a:Actor,x:number,z:number,ry:number,f:Face){
   place(a,x,z,ry,base(),f);a.walking=true;a.walk.arms="swing";
+  // kinematik saat berpindah latar: tidak tersangkut collider pintu/dinding
+  a.body.pos.x=x;a.body.pos.z=z;
 }
 function buildStatics():StaticCollider[]{
   const doorAng=doorPivot.rotation.y;

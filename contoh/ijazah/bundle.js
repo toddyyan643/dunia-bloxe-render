@@ -30616,7 +30616,7 @@ void main() {
     }
     pp.needsUpdate = true;
     paperGeo.computeVertexNormals();
-    paperMat.color.setRGB(1 - burn * 0.92, 0.96 - burn * 0.9, 0.88 - burn * 0.84);
+    paperMat.color.setRGB(0.74 - burn * 0.68, 0.66 - burn * 0.62, 0.5 - burn * 0.47);
     paperMat.emissive.setRGB(burn * 0.55 * flick, burn * 0.16 * flick, 0);
     seal.visible = burn < 0.75;
     burnPaper.rotation.z = Math.sin(t * 3.1) * 0.03 * (1 - burn);
@@ -30644,6 +30644,8 @@ void main() {
     place(a, x, z, ry, base(), f);
     a.walking = true;
     a.walk.arms = "swing";
+    a.body.pos.x = x;
+    a.body.pos.z = z;
   }
   function buildStatics() {
     const doorAng = doorPivot.rotation.y;

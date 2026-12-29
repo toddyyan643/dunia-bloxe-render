@@ -9,7 +9,7 @@ if [ "$COUNT" -ne 1800 ]; then
   echo "ERROR: frame harus 1800, terkumpul $COUNT. Cek artifact shard yang hilang."
   exit 1
 fi
-ffmpeg -y -framerate 24 -i frames/f%05d.jpg -i contoh/ijazah/audio_final.wav \
-  -c:v libx264 -crf 16 -preset medium -tune animation -g 48 -pix_fmt yuv420p -r 24 -c:a aac -shortest dunia-bloxe-film-ijazah.mp4
-ls -lh dunia-bloxe-film-ijazah.mp4
-echo "MP4 JADI: dunia-bloxe-film-ijazah.mp4"
+ffmpeg -y -framerate 24 -i frames/f%05d.jpg -i contoh/hp/audio_final.wav \
+  -c:v libx264 -crf 16 -preset medium -tune animation -g 48 -pix_fmt yuv420p -r 24 -c:a aac -shortest dunia-bloxe-film-hp.mp4
+ls -lh dunia-bloxe-film-hp.mp4
+echo "MP4 JADI: dunia-bloxe-film-hp.mp4"

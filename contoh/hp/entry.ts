@@ -365,7 +365,7 @@ function camPath(t:number,keys:CamKey[]):[[number,number,number],[number,number,
 // Posisi 3 aktor per latar; Raka selalu dekat titik sorot kamera.
 const SETS:{t:number;pos:{[k:string]:[number,number]}}[]=[
  {t:0,     pos:{raka:[-1.6,-4.6],dedi:[1.7,-5.0],lastri:[-4.4,-5.2]}},
- {t:18.55, pos:{raka:[-1.6,-14.6],dedi:[1.7,-15.0],lastri:[-5.0,-15.2]}},
+ {t:18.55, pos:{raka:[-1.3,-14.6],dedi:[1.4,-15.0],lastri:[-4.2,-15.2]}},
  {t:36.73, pos:{raka:[-1.6,5.6],dedi:[1.7,5.2],lastri:[-5.0,5.0]}},
  {t:48.59, pos:{raka:[16.3,4.9],dedi:[19.7,4.5],lastri:[13.0,4.3]}},
 ];
@@ -464,7 +464,7 @@ function update(t:number){
     [31.2,[0.2,2.2,-8.9],[0.1,3.1,-14.9]],                                   // low-angle ringan ruang tamu
     [32.6,[-1.4,4.1,-8.5],[-1.9,2.6,-14.9]],[34.8,[-1.35,4.0,-8.8],[-1.95,2.6,-14.9]], // Lastri
     [36.0,[-0.8,6.2,-9.2],[-0.5,2.5,-14.6]],                                 // high-angle wide ruang tamu
-    [37.4,[0.0,4.6,-9.4],[0.0,2.7,-6.0]],[38.4,[0.0,4.8,-3.4],[0.0,2.7,3.5]],                                   // high-angle keluar rumah
+    [36.8,[0.0,4.4,-10.2],[0.0,2.7,-7.0]],[37.8,[0.0,4.4,-7.4],[0.0,2.7,-1.5]],[38.6,[0.0,4.6,-2.8],[0.0,2.7,4.0]],                                   // high-angle keluar rumah
     [39.4,[0.2,5.4,12.8],[0.2,2.7,5.4]],                                     // wide jalan kampung
     [41.2,[0.3,4.0,12.4],[0.4,2.6,5.4]],[42.9,[1.15,3.8,10.6],[1.35,2.9,5.3]], // medium Dedi -> insert HP di telinga
     [44.5,[0.0,4.0,12.4],[-0.2,2.6,5.5]],[46.6,[0.0,3.9,11.95],[-0.25,2.6,5.5]], // Raka medium->close senyum

@@ -55,7 +55,7 @@ function tree(s:number){const g=new THREE.Group();put(g,box(0.42,2.8,0.42,"#6b4a
   for(let i=0;i<13;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.8,0),mat(gr[i%3],0.9));
     put(g,m,Math.sin(i*2.4)*1.1*((i%4)/3),3+(i%5)*0.36,Math.cos(i*2.4)*((i%3)/2));}
   g.scale.setScalar(s);return g;}
-for(const[x,z,s]of[[-15,4,1.25],[12.5,6.5,1.05],[-16,-12,1.2],[26,-10,1.25],[30,5,1.1]]as const)put(scene,tree(s),x,0,z);
+for(const[x,z,s]of[[-15,4,1.25],[-12.5,6.5,1.05],[-16,-12,1.2],[26,-10,1.25],[30,5,1.1]]as const)put(scene,tree(s),x,0,z);
 
 // rumah tetangga berdempetan (kota tidak kosong), besar tinggi
 function neighborHouse(x:number,z:number,w:number,h:number,color:string,roof:string){
@@ -385,7 +385,7 @@ function moving(t:number):boolean{return SETS.some(s=>s.t>0&&t>=s.t&&t<s.t+4.5);
 function update(t:number){
   const idx=Math.max(0,STARTS.findIndex((s,i)=>t>=s&&(i===STARTS.length-1||t<STARTS[i+1])));
   const speaker=SPEAKER[idx];
-  dediPhone.visible=t>=36.73;               // HP kedua untuk menelepon nomor asli
+  dediPhone.visible=t>=36.73&&t<48.59;               // HP kedua untuk menelepon nomor asli
   lastriCup.visible=t<18.55;
   // HP dibanting: di tangan Raka terangkat, jatuh gravitasi, memantul, retak
   if(t<1.15){slamPhone.position.set(-1.6,5.6+Math.sin(t*6)*0.08,-4.2);slamPhone.rotation.set(0.4,0.3,0.2);}
@@ -447,10 +447,10 @@ function update(t:number){
     [5.88,[0.1,4.0,3.6],[0.0,2.6,-4.8]],[8.6,[0.15,3.95,3.25],[0.05,2.6,-4.8]],      // Raka bicara
     [9.6,[0.4,4.0,3.6],[0.5,2.6,-4.9]],[13.6,[0.45,3.95,3.25],[0.55,2.6,-4.9]],      // Dedi bicara
     [14.6,[-1.4,4.1,4.4],[-1.9,2.6,-4.9]],[17.9,[-1.35,4.05,4.1],[-1.95,2.6,-4.9]],   // Lastri, Raka frame
-    [18.55,[-0.6,4.6,3.2],[-0.4,2.8,-6.5]],[21.0,[0.0,4.4,-4.4],[0.0,2.8,-12.5]],    // ikut masuk pintu
-    [23.4,[0.1,4.0,-7.2],[0.0,2.6,-14.8]],[26.6,[0.15,3.95,-7.55],[0.05,2.6,-14.8]],  // ruang tamu Raka-Dedi
-    [27.6,[0.0,4.0,-7.2],[-0.2,2.6,-14.8]],[31.4,[0.0,3.95,-7.55],[-0.25,2.6,-14.8]], // Raka media sosial
-    [32.4,[-1.4,4.1,-6.6],[-1.9,2.6,-14.9]],[36.2,[-1.35,4.05,-6.9],[-1.95,2.6,-14.9]],// Lastri ruang tamu
+    [18.55,[-0.6,4.6,3.2],[-0.4,2.8,-6.5]],[21.0,[0.0,4.4,-5.2],[0.0,2.8,-12.5]],    // ikut masuk pintu
+    [23.4,[0.1,4.0,-9.0],[0.0,2.6,-14.8]],[26.6,[0.15,3.95,-9.3],[0.05,2.6,-14.8]],  // ruang tamu Raka-Dedi
+    [27.6,[0.0,4.0,-9.0],[-0.2,2.6,-14.8]],[31.4,[0.0,3.95,-9.3],[-0.25,2.6,-14.8]], // Raka media sosial
+    [32.4,[-1.4,4.1,-8.8],[-1.9,2.6,-14.9]],[36.2,[-1.35,4.05,-9.1],[-1.95,2.6,-14.9]],// Lastri ruang tamu
     [36.73,[-0.6,4.6,-5.5],[-0.4,2.8,-8.0]],[39.2,[0.0,4.6,1.5],[0.0,2.8,4.6]],      // keluar ke jalan
     [41.2,[0.3,4.0,12.6],[0.4,2.6,5.4]],[44.0,[0.35,3.95,12.25],[0.45,2.6,5.4]],      // Dedi telepon di jalan
     [45.0,[0.0,4.0,12.6],[-0.2,2.6,5.5]],[48.2,[0.0,3.95,12.25],[-0.25,2.6,5.5]],     // Raka warung

@@ -52,7 +52,7 @@ jobs:
           google-chrome --version || chromium --version || chromium-browser --version
 
       - name: Build bundle contoh ijazah
-        run: bash build.sh contoh/hp
+        run: bash build.sh contoh/ijazah
 
       - name: Render shard frame ${{ matrix.start }}-${{ matrix.end }} (CPU SwiftShader)
         env:
@@ -60,7 +60,7 @@ jobs:
           WORKERS: "4"
           FRAME_START: "${{ matrix.start }}"
           FRAME_END: "${{ matrix.end }}"
-          CONTOH: "contoh/hp"
+          CONTOH: "contoh/ijazah"
         run: |
           xvfb-run -a -s "-screen 0 720x1280x24" bash run.sh
           ls frames | wc -l
@@ -101,7 +101,7 @@ jobs:
       - name: Upload hasil MP4 final sebagai artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dunia-bloxe-film-hp
-          path: dunia-bloxe-film-hp.mp4
+          name: dunia-bloxe-film-ijazah
+          path: dunia-bloxe-film-ijazah.mp4
           if-no-files-found: error
           retention-days: 30

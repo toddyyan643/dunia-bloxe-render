@@ -253,7 +253,7 @@ trayLeg.position.set(FIRE_POS.x,0.12,FIRE_POS.z);scene.add(trayLeg);
 // kertas ijazah: bidang bersegmen, melengkung + menghitam bertahap
 const paperGeo=new THREE.PlaneGeometry(1.35,1.7,10,12);
 const paperBase=paperGeo.attributes.position.array.slice();
-const paperMat=new THREE.MeshStandardMaterial({color:"#fff6e0",roughness:0.9,side:THREE.DoubleSide,emissive:"#000000"});
+const paperMat=new THREE.MeshStandardMaterial({color:"#d9c9a3",roughness:0.9,side:THREE.DoubleSide,emissive:"#000000"});
 const burnPaper=new THREE.Mesh(paperGeo,paperMat);
 burnPaper.position.set(FIRE_POS.x,1.45,FIRE_POS.z);burnPaper.rotation.x=-0.22;scene.add(burnPaper);
 const seal=new THREE.Mesh(new THREE.CircleGeometry(0.17,18),new THREE.MeshBasicMaterial({color:"#f2c14e",side:THREE.DoubleSide}));
@@ -290,7 +290,7 @@ for(let i=0;i<22;i++){
 const fireLight=new THREE.PointLight("#ff8a2a",60,17,1.7);
 fireLight.position.set(FIRE_POS.x,1.8,FIRE_POS.z+0.6);scene.add(fireLight);
 function updateFire(t:number){
-  const burn=clamp((t-0.5)/17);            // terbakar bertahap 0,5-17,5 dtk
+  const burn=clamp((t-0.5)/10);            // terbakar bertahap 0,5-17,5 dtk
   const alive=t<25?1:Math.max(0,1-(t-25)/2); // padam saat pindah ruang tamu
   const flick=0.82+0.18*Math.sin(t*23)+0.12*Math.sin(t*37+1.7)+0.08*Math.sin(t*53);
   for(const f of flames){
@@ -471,7 +471,7 @@ function camPath(t:number,keys:CamKey[]):[[number,number,number],[number,number,
 // Posisi 3 aktor per latar; Raka selalu dekat titik sorot kamera.
 const SETS:{t:number;pos:{[k:string]:[number,number]}}[]=[
  {t:0,     pos:{raka:[-1.6,-4.6],dedi:[1.7,-5.0],lastri:[-4.4,-5.2]}},
- {t:25.24, pos:{raka:[-1.3,-13.4],dedi:[1.4,-13.8],lastri:[-4.2,-14.0]}},
+ {t:25.24, pos:{raka:[-1.3,-15.6],dedi:[1.4,-16.0],lastri:[-4.2,-16.2]}},
  {t:44.96, pos:{raka:[-19.6,4.9],dedi:[-16.3,4.5],lastri:[-22.6,4.3]}},
  {t:57.84, pos:{raka:[16.3,4.9],dedi:[19.7,4.5],lastri:[13.0,4.3]}},
 ];
@@ -538,14 +538,17 @@ function update(t:number){
     [14.93,[-2.2,3.5,6.9],[-2.4,2.2,-5.0]],
     [19.71,[-0.7,3.5,6.9],[-0.8,2.2,-4.8]],
     [25.24,[0.0,6.4,5.6],[0.0,2.4,-7.8]],
-    [29.29,[0.0,3.4,-8.7],[0.0,2.0,-13.6]],
-    [33.82,[0.6,3.4,-8.7],[0.7,2.0,-13.7]],
-    [40.25,[-0.7,3.4,-8.7],[-0.8,2.0,-13.5]],
+    [27.6,[0.0,3.4,-8.7],[0.0,2.0,-15.8]],
+    [29.29,[0.0,3.4,-8.7],[0.0,2.0,-15.8]],
+    [33.82,[0.6,3.4,-8.7],[0.7,2.0,-15.9]],
+    [40.25,[-0.7,3.4,-8.7],[-0.8,2.0,-15.7]],
     [44.96,[-9.0,6.4,15.8],[-18.0,2.5,4.6]],
     [48.7,[-19.4,3.5,15.9],[-19.5,2.2,4.9]],
     [53.67,[-16.4,3.5,15.9],[-16.4,2.2,4.6]],
     [57.84,[10.0,5.6,15.8],[15.5,2.5,4.8]],
+    [59.2,[0.0,5.2,16.2],[1.0,2.3,5.0]],
     [60.6,[3.0,5.2,16.2],[4.0,2.3,5.0]],
+    [62.0,[8.0,5.2,16.2],[10.0,2.3,5.0]],
     [63.38,[17.2,4.6,16.6],[17.8,2.5,4.7]],
     [68.0,[18.0,6.6,17.6],[18.0,2.6,4.6]],
     [75,[18.0,6.0,17.0],[18.0,2.6,4.6]],

@@ -30513,7 +30513,7 @@ void main() {
   scene.add(trayLeg);
   var paperGeo = new PlaneGeometry(1.35, 1.7, 10, 12);
   var paperBase = paperGeo.attributes.position.array.slice();
-  var paperMat = new MeshStandardMaterial({ color: "#fff6e0", roughness: 0.9, side: DoubleSide, emissive: "#000000" });
+  var paperMat = new MeshStandardMaterial({ color: "#d9c9a3", roughness: 0.9, side: DoubleSide, emissive: "#000000" });
   var burnPaper = new Mesh(paperGeo, paperMat);
   burnPaper.position.set(FIRE_POS.x, 1.45, FIRE_POS.z);
   burnPaper.rotation.x = -0.22;
@@ -30565,7 +30565,7 @@ void main() {
   fireLight.position.set(FIRE_POS.x, 1.8, FIRE_POS.z + 0.6);
   scene.add(fireLight);
   function updateFire(t) {
-    const burn = clamp3((t - 0.5) / 17);
+    const burn = clamp3((t - 0.5) / 10);
     const alive = t < 25 ? 1 : Math.max(0, 1 - (t - 25) / 2);
     const flick = 0.82 + 0.18 * Math.sin(t * 23) + 0.12 * Math.sin(t * 37 + 1.7) + 0.08 * Math.sin(t * 53);
     for (const f of flames) {
@@ -30811,7 +30811,7 @@ void main() {
   }
   var SETS = [
     { t: 0, pos: { raka: [-1.6, -4.6], dedi: [1.7, -5], lastri: [-4.4, -5.2] } },
-    { t: 25.24, pos: { raka: [-1.3, -13.4], dedi: [1.4, -13.8], lastri: [-4.2, -14] } },
+    { t: 25.24, pos: { raka: [-1.3, -15.6], dedi: [1.4, -16], lastri: [-4.2, -16.2] } },
     { t: 44.96, pos: { raka: [-19.6, 4.9], dedi: [-16.3, 4.5], lastri: [-22.6, 4.3] } },
     { t: 57.84, pos: { raka: [16.3, 4.9], dedi: [19.7, 4.5], lastri: [13, 4.3] } }
   ];
@@ -30903,14 +30903,17 @@ void main() {
       [14.93, [-2.2, 3.5, 6.9], [-2.4, 2.2, -5]],
       [19.71, [-0.7, 3.5, 6.9], [-0.8, 2.2, -4.8]],
       [25.24, [0, 6.4, 5.6], [0, 2.4, -7.8]],
-      [29.29, [0, 3.4, -8.7], [0, 2, -13.6]],
-      [33.82, [0.6, 3.4, -8.7], [0.7, 2, -13.7]],
-      [40.25, [-0.7, 3.4, -8.7], [-0.8, 2, -13.5]],
+      [27.6, [0, 3.4, -8.7], [0, 2, -15.8]],
+      [29.29, [0, 3.4, -8.7], [0, 2, -15.8]],
+      [33.82, [0.6, 3.4, -8.7], [0.7, 2, -15.9]],
+      [40.25, [-0.7, 3.4, -8.7], [-0.8, 2, -15.7]],
       [44.96, [-9, 6.4, 15.8], [-18, 2.5, 4.6]],
       [48.7, [-19.4, 3.5, 15.9], [-19.5, 2.2, 4.9]],
       [53.67, [-16.4, 3.5, 15.9], [-16.4, 2.2, 4.6]],
       [57.84, [10, 5.6, 15.8], [15.5, 2.5, 4.8]],
+      [59.2, [0, 5.2, 16.2], [1, 2.3, 5]],
       [60.6, [3, 5.2, 16.2], [4, 2.3, 5]],
+      [62, [8, 5.2, 16.2], [10, 2.3, 5]],
       [63.38, [17.2, 4.6, 16.6], [17.8, 2.5, 4.7]],
       [68, [18, 6.6, 17.6], [18, 2.6, 4.6]],
       [75, [18, 6, 17], [18, 2.6, 4.6]]

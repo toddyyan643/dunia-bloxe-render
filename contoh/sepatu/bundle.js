@@ -31208,7 +31208,9 @@ void main() {
         if (f <= 0) return;
         const [ax, az] = setPos(t, a), [bx, bz] = setPos(t, b);
         const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-        camP = [lerp2(camP[0], mx, f), lerp2(camP[1], 3.4, f), lerp2(camP[2], mz + 7.6, f)];
+        const sep = Math.hypot(ax - bx, az - bz);
+        const dist2 = Math.max(8.2, sep * 2.1 + 3.6);
+        camP = [lerp2(camP[0], mx, f), lerp2(camP[1], 3.4, f), lerp2(camP[2], mz + dist2, f)];
         camL = [lerp2(camL[0], mx, f), lerp2(camL[1], 2.2, f), lerp2(camL[2], mz, f)];
       };
       if (idx === 4) twoShot("tiara", "fajar", S[4], S[5]);

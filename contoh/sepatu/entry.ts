@@ -698,7 +698,11 @@ function update(t: number) {
       if (f <= 0) return;
       const [ax, az] = setPos(t, a), [bx, bz] = setPos(t, b);
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      camP = [lerp(camP[0], mx, f), lerp(camP[1], 3.4, f), lerp(camP[2], mz + 7.6, f)];
+      // berdua berdampingan: full body keduanya utuh, jarak kamera
+      // disesuaikan jarak antar tokoh + benda di tangan tidak terpotong
+      const sep = Math.hypot(ax - bx, az - bz);
+      const dist2 = Math.max(8.2, sep * 2.1 + 3.6);
+      camP = [lerp(camP[0], mx, f), lerp(camP[1], 3.4, f), lerp(camP[2], mz + dist2, f)];
       camL = [lerp(camL[0], mx, f), lerp(camL[1], 2.2, f), lerp(camL[2], mz, f)];
     };
     if (idx === 4) twoShot("tiara", "fajar", S[4], S[5]);

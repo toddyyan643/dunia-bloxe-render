@@ -710,7 +710,17 @@ function update(t: number) {
       camP = [camP[0] + f * 2.4, camP[1], camP[2] - f * 1.1];
     }
   } else if (moving(t)) {
-    camP = cp; camL = [spx, 2.2, spz]; // ikuti pembicara yang berjalan
+    // Pindah tempat seru: tracking tokoh berjalan seperti pemain sepakbola
+    // disorot di lapangan — mulai dari DEPAN, bergeser halus ke SAMPING,
+    // kamera drone naik pull-back dari udara di tengah lalu zoom turun
+    // kembali ke pembicara. Tokoh tetap pusat frame full body, sebentar saja.
+    const wStart = Math.max(...SETS.filter(s2 => s2.t > 0 && t >= s2.t).map(s2 => s2.t));
+    const wp = Math.min(1, (t - wStart) / WALK_DUR);
+    const ang = wp * 1.15;                       // depan -> depan-samping
+    const drone = Math.sin(wp * Math.PI);        // naik di tengah, turun lagi
+    const dist = 6.2 + drone * 5.5;              // pull-back udara lalu zoom turun
+    camP = [spx + Math.sin(ang) * dist, 3.3 + drone * 5.2, spz + Math.cos(ang) * dist];
+    camL = [spx, 2.1, spz];
   } else if (t >= S[13] + 4.2) {
     // akhir CTA: blend halus dari close Fajar ke wide teras tiga tokoh
     const [bp, bl] = closeOf("fajar", t);

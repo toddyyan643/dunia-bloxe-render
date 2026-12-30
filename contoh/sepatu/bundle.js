@@ -31218,8 +31218,13 @@ void main() {
         camP = [camP[0] + f * 2.4, camP[1], camP[2] - f * 1.1];
       }
     } else if (moving(t)) {
-      camP = cp;
-      camL = [spx, 2.2, spz];
+      const wStart = Math.max(...SETS.filter((s2) => s2.t > 0 && t >= s2.t).map((s2) => s2.t));
+      const wp = Math.min(1, (t - wStart) / WALK_DUR);
+      const ang = wp * 1.15;
+      const drone = Math.sin(wp * Math.PI);
+      const dist = 6.2 + drone * 5.5;
+      camP = [spx + Math.sin(ang) * dist, 3.3 + drone * 5.2, spz + Math.cos(ang) * dist];
+      camL = [spx, 2.1, spz];
     } else if (t >= S[13] + 4.2) {
       const [bp, bl] = closeOf("fajar", t);
       const f = seg(t, S[13] + 4.2, S[13] + 5.8);

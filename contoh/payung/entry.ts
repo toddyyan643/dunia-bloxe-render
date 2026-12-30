@@ -10,7 +10,7 @@ import { ExpressionRig, type Emotion2 } from "../../modul/expression";
  * PAYUNG KUNING INI SELALU DIBUKA WALAU TIDAK HUJAN!
  * Episode Three.js DUNIA BLOXE, pola contoh/kunci.
  * 3 aktor main BARU, katalog rambut/baju/ekspresi baru:
- *   Bima      rambut H039 Curtain Tirai cokelat tua,
+ *   Bima      rambut H029 Spiky Jabrik cokelat tua (cowok pendek),
  *             baju B272 Batik Toska motif batik (tas selempang)
  *   Laras     rambut H148 Panjang Ikal merah tembaga aksen pita,
  *             baju B198 Cardigan Pink Fanta motif bunga + rok (kalung)
@@ -130,13 +130,16 @@ function tree(s: number) {
   }
   g.scale.setScalar(s); return g;
 }
-for (const [x, z, s] of [[-33, 2, 1.25], [-6.5, 4.6, 1.05], [8.5, 4.4, 1.15], [20.5, 3.4, 1.2], [38, 2, 1.25], [-26, -16, 1.2]] as const)
+// QA: pohon HANYA di belakang aktor (z negatif) / jauh di ujung, tidak pernah
+// di antara kamera dan pembicara (dulu pohon 20,5/3,4 menutup Bima melamar ~dtk 48).
+for (const [x, z, s] of [[-33, 2, 1.25], [-6.5, -2.9, 1.05], [7.8, -2.7, 1.15], [20.5, -3.1, 1.2], [38, 2, 1.25], [-26, -16, 1.2]] as const)
   put(scene, tree(s), x, 0, z);
-// lampu jalan putih di trotoar, tidak menutupi aktor
+// lampu jalan putih di BELAKANG aktor (z=-3), x di celah antar posisi aktor:
+// dulu di trotoar z=6,2 tiangnya menutup Laras di tengah frame ~dtk 38.
 for (const lx of [-24, -10, 4, 18, 34]) {
-  put(scene, box(0.16, 5.2, 0.16, "#8a9aa8"), lx, 2.6, 6.2);
+  put(scene, box(0.16, 5.2, 0.16, "#8a9aa8"), lx, 2.6, -3.0);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
-  put(scene, lamp, lx, 5.4, 6.2);
+  put(scene, lamp, lx, 5.4, -3.0);
 }
 
 // ---------- latar 1: gerbang sekolah (x=-18) ----------
@@ -145,7 +148,7 @@ for (const lx of [-24, -10, 4, 18, 34]) {
   put(scene, box(26, 12, 8, "#fbfcfd"), -18, 6, -13);
   put(scene, box(26.4, 1.1, 8.4, "#2a6b9e"), -18, 0.55, -13);
   for (const sd of [-1, 1]) { const rf = put(scene, box(14.6, 0.45, 10, "#b3262e"), -18 + sd * 6.2, 13.6, -13); rf.rotation.z = -sd * 0.3; }
-  put(scene, signBoard("SEKOLAH", 11, "#2a6b9e"), -18, 10.2, -8.9);
+  put(scene, signBoard("SEKOLAH", 11, "#2a6b9e"), -18, 9.2, -8.9);
   for (const wx of [-26.5, -22.5, -13.5, -9.5]) for (const wy of [4.2, 7.4]) {
     put(scene, box(2.6, 2.8, 0.18, "#bfe3f2"), wx, wy, -8.92);
     put(scene, box(2.9, 0.24, 0.2, "#6b4a33"), wx, wy + 1.5, -8.9);
@@ -176,9 +179,9 @@ for (const lx of [-24, -10, 4, 18, 34]) {
     for (let i = 0; i < 5; i++) put(gate, box(0.1, 2.3, 0.1, "#4a5a66"), -sd * (0.3 + i * 0.48), 1.35, 0);
   }
   // tiang bendera merah-putih di halaman
-  put(scene, box(0.14, 9.5, 0.14, "#c8d2da"), -11.5, 4.75, -7.2);
-  put(scene, box(2.3, 0.75, 0.06, "#d92b2b"), -10.3, 8.9, -7.2);
-  put(scene, box(2.3, 0.75, 0.06, "#ffffff"), -10.3, 8.15, -7.2);
+  put(scene, box(0.14, 9.5, 0.14, "#c8d2da"), -9.8, 4.75, -7.6);
+  put(scene, box(2.3, 0.75, 0.06, "#d92b2b"), -8.6, 8.9, -7.6);
+  put(scene, box(2.3, 0.75, 0.06, "#ffffff"), -8.6, 8.15, -7.6);
 }
 
 // ---------- latar 2: jalan kampung, rumah berdempetan (x=-1) ----------
@@ -216,7 +219,7 @@ neighborHouse(44, -9, 13, 12, "#eef6ee", "#b3262e");
     const stripe = put(scene, box(0.8, 0.34, 6.4, i % 2 ? "#ffffff" : "#ffd21f"), wx - 5.4 + i * 1.55, 7.92, -4.8);
     stripe.rotation.x = 0.16;
   }
-  put(scene, signBoard("WARUNG", 7.5, "#2a6b4f"), wx, 6.7, -2.35);
+  put(scene, signBoard("WARUNG", 7.5, "#2a6b4f"), wx, 6.05, -2.35);
   // etalase kaca + rak jajanan warna-warni di belakang meja kasir
   put(scene, box(7.6, 2.2, 1.4, "#a87a42"), wx - 0.8, 1.15, -5.6);     // meja etalase
   const glass = new THREE.Mesh(new THREE.BoxGeometry(7.4, 1.7, 1.25),
@@ -350,7 +353,7 @@ function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string, scal
   allActors.push(a); return a;
 }
 // jarak wajah dijaga >= ~2,4 unit; Bima pemeran utama selalu disorot
-const bima = actor("ours", "H039", "B272", 0.97);   // curtain cokelat + batik toska
+const bima = actor("ours", "H029", "B272", 0.97);   // spiky jabrik pendek cokelat + batik toska
 const laras = actor("girl", "H148", "B198", 0.95);  // panjang ikal tembaga + cardigan bunga pink
 const wiryo = actor("ours", "H005", "B094", 1.02);  // quiff hitam + kemeja batik hijau, kacamata
 
@@ -358,36 +361,36 @@ const wiryo = actor("ours", "H005", "B094", 1.02);  // quiff hitam + kemeja bati
 const umbrella = new THREE.Group();
 let canopy: THREE.Mesh, canopyRim: THREE.Mesh, ribTilts: THREE.Group[] = [];
 {
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.75, 10), mat("#5e3a1e", 0.45));
-  put(umbrella, shaft, 0, 1.08, 0);                                    // gagang lurus -0,3..2,45
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.65, 10), mat("#5e3a1e", 0.45));
+  put(umbrella, shaft, 0, 1.52, 0);                                    // gagang panjang -0,3..3,35: kanopi jauh di atas rambut
   const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.5, 10), mat("#8a5a2b", 0.5));
   put(umbrella, grip, 0, -0.05, 0);
   const hook = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.05, 10, 20, Math.PI), mat("#8a5a2b", 0.5));
   hook.rotation.z = Math.PI; put(umbrella, hook, 0.21, -0.3, 0);       // gagang melengkung J
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 10), mat("#d9b23a", 0.35));
-  put(umbrella, tip, 0, 2.72, 0);                                      // ujung atas
+  put(umbrella, tip, 0, 3.62, 0);                                      // ujung atas
   const hub = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mat("#d9b23a", 0.35));
-  put(umbrella, hub, 0, 2.48, 0);
+  put(umbrella, hub, 0, 3.38, 0);
   // kanopi kuning 8 panel: scale xz membuka, scale y memanjang saat tertutup
-  canopy = new THREE.Mesh(new THREE.ConeGeometry(1.58, 0.62, 8, 1, true),
+  canopy = new THREE.Mesh(new THREE.ConeGeometry(1.88, 0.72, 8, 1, true),
     new THREE.MeshStandardMaterial({ color: "#ffd21f", roughness: 0.55, side: THREE.DoubleSide, flatShading: true }));
-  canopy.castShadow = true; put(umbrella, canopy, 0, 2.2, 0);
-  canopyRim = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.045, 8, 8),
+  canopy.castShadow = true; put(umbrella, canopy, 0, 3.02, 0);
+  canopyRim = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.05, 8, 8),
     new THREE.MeshStandardMaterial({ color: "#e8a812", roughness: 0.5, flatShading: true }));
   canopyRim.rotation.x = Math.PI / 2; canopyRim.rotation.z = Math.PI / 8;
-  put(umbrella, canopyRim, 0, 1.9, 0);
+  put(umbrella, canopyRim, 0, 2.66, 0);
   // 8 rusuk: pivot yaw + tilt, sudut membuka mengikuti openK
   ribTilts = [];
   for (let i = 0; i < 8; i++) {
-    const yaw = new THREE.Group(); yaw.position.set(0, 2.48, 0); yaw.rotation.y = (i / 8) * Math.PI * 2;
+    const yaw = new THREE.Group(); yaw.position.set(0, 3.38, 0); yaw.rotation.y = (i / 8) * Math.PI * 2;
     const tilt = new THREE.Group(); yaw.add(tilt);
-    const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.72, 6), mat("#8a6a2a", 0.4));
-    rib.position.y = -0.86; tilt.add(rib);                             // rusuk menjuntai dari hub
+    const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 2.05, 6), mat("#8a6a2a", 0.4));
+    rib.position.y = -1.02; tilt.add(rib);                             // rusuk menjuntai dari hub
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), mat("#e8a812", 0.4));
-    knob.position.y = -1.72; tilt.add(knob);
+    knob.position.y = -2.05; tilt.add(knob);
     umbrella.add(yaw); ribTilts.push(tilt);
   }
-  umbrella.position.set(0, 0.12, 0.18); // kanopi di atas rambut, tidak menutupi wajah
+  umbrella.position.set(0, 0.3, 0.1); // kanopi jelas di atas rambut, tidak menyentuh kepala/wajah
   umbrella.rotation.set(1.22, 0, 0.14); // kompensasi siku: gagang tegak, kanopi di atas kepala
   bima.c.hand.add(umbrella);
 }
@@ -404,15 +407,15 @@ function applyUmbrella(t: number) {
   const k = umbrellaOpen(t);
   const sway = Math.sin(t * 1.7) * 0.02 + Math.sin(t * 2.9) * 0.008;   // goyang halus hidup
   canopy.scale.set(0.16 + 0.84 * k, 2.1 - 1.1 * k, 0.16 + 0.84 * k);
-  canopy.position.y = 2.48 - 0.31 * canopy.scale.y;
+  canopy.position.y = 3.38 - 0.36 * canopy.scale.y;
   canopyRim.scale.set(0.16 + 0.84 * k, 0.16 + 0.84 * k, 1);
-  canopyRim.position.y = canopy.position.y - 0.31 * canopy.scale.y;
+  canopyRim.position.y = canopy.position.y - 0.36 * canopy.scale.y;
   for (const tilt of ribTilts) tilt.rotation.z = 0.14 + k * 1.08;      // rusuk membuka keluar
   umbrella.rotation.z = 0.14 + sway;
   umbrella.rotation.x = 1.22 - (1 - k) * 0.35;                         // tertutup: dibawa miring
   // lengan kanan Bima selalu memegang payung: terangkat saat terbuka,
   // lebih rendah saat tertutup; gestur bicara tidak mengayun payung liar.
-  bima.holdArm = [lerp(-0.28, -0.52, k), 0.32, lerp(-0.4, -0.92, k)];
+  bima.holdArm = [lerp(-0.3, -0.58, k), 0.32, lerp(-0.45, -1.0, k)];
   return k;
 }
 // foto kenangan di tangan kiri Laras, muncul mulai baris foto

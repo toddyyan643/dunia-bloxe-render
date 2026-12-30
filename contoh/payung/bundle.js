@@ -30526,12 +30526,12 @@ void main() {
     g2.scale.setScalar(s);
     return g2;
   }
-  for (const [x, z, s] of [[-33, 2, 1.25], [-6.5, 4.6, 1.05], [8.5, 4.4, 1.15], [20.5, 3.4, 1.2], [38, 2, 1.25], [-26, -16, 1.2]])
+  for (const [x, z, s] of [[-33, 2, 1.25], [-6.5, -2.9, 1.05], [7.8, -2.7, 1.15], [20.5, -3.1, 1.2], [38, 2, 1.25], [-26, -16, 1.2]])
     put3(scene, tree(s), x, 0, z);
   for (const lx of [-24, -10, 4, 18, 34]) {
-    put3(scene, box(0.16, 5.2, 0.16, "#8a9aa8"), lx, 2.6, 6.2);
+    put3(scene, box(0.16, 5.2, 0.16, "#8a9aa8"), lx, 2.6, -3);
     const lamp = new Mesh(new SphereGeometry(0.34, 14, 10), new MeshBasicMaterial({ color: "#ffffff" }));
-    put3(scene, lamp, lx, 5.4, 6.2);
+    put3(scene, lamp, lx, 5.4, -3);
   }
   {
     put3(scene, box(26, 12, 8, "#fbfcfd"), -18, 6, -13);
@@ -30540,7 +30540,7 @@ void main() {
       const rf = put3(scene, box(14.6, 0.45, 10, "#b3262e"), -18 + sd * 6.2, 13.6, -13);
       rf.rotation.z = -sd * 0.3;
     }
-    put3(scene, signBoard("SEKOLAH", 11, "#2a6b9e"), -18, 10.2, -8.9);
+    put3(scene, signBoard("SEKOLAH", 11, "#2a6b9e"), -18, 9.2, -8.9);
     for (const wx of [-26.5, -22.5, -13.5, -9.5]) for (const wy of [4.2, 7.4]) {
       put3(scene, box(2.6, 2.8, 0.18, "#bfe3f2"), wx, wy, -8.92);
       put3(scene, box(2.9, 0.24, 0.2, "#6b4a33"), wx, wy + 1.5, -8.9);
@@ -30572,9 +30572,9 @@ void main() {
       put3(gate, box(2.5, 0.14, 0.1, "#3a4a56"), -sd * 1.25, 0.65, 0);
       for (let i = 0; i < 5; i++) put3(gate, box(0.1, 2.3, 0.1, "#4a5a66"), -sd * (0.3 + i * 0.48), 1.35, 0);
     }
-    put3(scene, box(0.14, 9.5, 0.14, "#c8d2da"), -11.5, 4.75, -7.2);
-    put3(scene, box(2.3, 0.75, 0.06, "#d92b2b"), -10.3, 8.9, -7.2);
-    put3(scene, box(2.3, 0.75, 0.06, "#ffffff"), -10.3, 8.15, -7.2);
+    put3(scene, box(0.14, 9.5, 0.14, "#c8d2da"), -9.8, 4.75, -7.6);
+    put3(scene, box(2.3, 0.75, 0.06, "#d92b2b"), -8.6, 8.9, -7.6);
+    put3(scene, box(2.3, 0.75, 0.06, "#ffffff"), -8.6, 8.15, -7.6);
   }
   function neighborHouse(x, z, w, h, color, roof) {
     put3(scene, box(w, h, 8, color), x, h / 2, z);
@@ -30612,7 +30612,7 @@ void main() {
       const stripe = put3(scene, box(0.8, 0.34, 6.4, i % 2 ? "#ffffff" : "#ffd21f"), wx - 5.4 + i * 1.55, 7.92, -4.8);
       stripe.rotation.x = 0.16;
     }
-    put3(scene, signBoard("WARUNG", 7.5, "#2a6b4f"), wx, 6.7, -2.35);
+    put3(scene, signBoard("WARUNG", 7.5, "#2a6b4f"), wx, 6.05, -2.35);
     put3(scene, box(7.6, 2.2, 1.4, "#a87a42"), wx - 0.8, 1.15, -5.6);
     const glass = new Mesh(
       new BoxGeometry(7.4, 1.7, 1.25),
@@ -30765,7 +30765,7 @@ void main() {
     allActors.push(a);
     return a;
   }
-  var bima = actor("ours", "H039", "B272", 0.97);
+  var bima = actor("ours", "H029", "B272", 0.97);
   var laras = actor("girl", "H148", "B198", 0.95);
   var wiryo = actor("ours", "H005", "B094", 1.02);
   var umbrella = new Group();
@@ -30773,47 +30773,47 @@ void main() {
   var canopyRim;
   var ribTilts = [];
   {
-    const shaft = new Mesh(new CylinderGeometry(0.045, 0.045, 2.75, 10), mat("#5e3a1e", 0.45));
-    put3(umbrella, shaft, 0, 1.08, 0);
+    const shaft = new Mesh(new CylinderGeometry(0.045, 0.045, 3.65, 10), mat("#5e3a1e", 0.45));
+    put3(umbrella, shaft, 0, 1.52, 0);
     const grip = new Mesh(new CylinderGeometry(0.075, 0.075, 0.5, 10), mat("#8a5a2b", 0.5));
     put3(umbrella, grip, 0, -0.05, 0);
     const hook = new Mesh(new TorusGeometry(0.21, 0.05, 10, 20, Math.PI), mat("#8a5a2b", 0.5));
     hook.rotation.z = Math.PI;
     put3(umbrella, hook, 0.21, -0.3, 0);
     const tip = new Mesh(new ConeGeometry(0.09, 0.42, 10), mat("#d9b23a", 0.35));
-    put3(umbrella, tip, 0, 2.72, 0);
+    put3(umbrella, tip, 0, 3.62, 0);
     const hub = new Mesh(new SphereGeometry(0.13, 12, 10), mat("#d9b23a", 0.35));
-    put3(umbrella, hub, 0, 2.48, 0);
+    put3(umbrella, hub, 0, 3.38, 0);
     canopy = new Mesh(
-      new ConeGeometry(1.58, 0.62, 8, 1, true),
+      new ConeGeometry(1.88, 0.72, 8, 1, true),
       new MeshStandardMaterial({ color: "#ffd21f", roughness: 0.55, side: DoubleSide, flatShading: true })
     );
     canopy.castShadow = true;
-    put3(umbrella, canopy, 0, 2.2, 0);
+    put3(umbrella, canopy, 0, 3.02, 0);
     canopyRim = new Mesh(
-      new TorusGeometry(1.58, 0.045, 8, 8),
+      new TorusGeometry(1.88, 0.05, 8, 8),
       new MeshStandardMaterial({ color: "#e8a812", roughness: 0.5, flatShading: true })
     );
     canopyRim.rotation.x = Math.PI / 2;
     canopyRim.rotation.z = Math.PI / 8;
-    put3(umbrella, canopyRim, 0, 1.9, 0);
+    put3(umbrella, canopyRim, 0, 2.66, 0);
     ribTilts = [];
     for (let i = 0; i < 8; i++) {
       const yaw = new Group();
-      yaw.position.set(0, 2.48, 0);
+      yaw.position.set(0, 3.38, 0);
       yaw.rotation.y = i / 8 * Math.PI * 2;
       const tilt = new Group();
       yaw.add(tilt);
-      const rib = new Mesh(new CylinderGeometry(0.028, 0.028, 1.72, 6), mat("#8a6a2a", 0.4));
-      rib.position.y = -0.86;
+      const rib = new Mesh(new CylinderGeometry(0.028, 0.028, 2.05, 6), mat("#8a6a2a", 0.4));
+      rib.position.y = -1.02;
       tilt.add(rib);
       const knob = new Mesh(new SphereGeometry(0.07, 10, 8), mat("#e8a812", 0.4));
-      knob.position.y = -1.72;
+      knob.position.y = -2.05;
       tilt.add(knob);
       umbrella.add(yaw);
       ribTilts.push(tilt);
     }
-    umbrella.position.set(0, 0.12, 0.18);
+    umbrella.position.set(0, 0.3, 0.1);
     umbrella.rotation.set(1.22, 0, 0.14);
     bima.c.hand.add(umbrella);
   }
@@ -30828,13 +30828,13 @@ void main() {
     const k = umbrellaOpen(t);
     const sway = Math.sin(t * 1.7) * 0.02 + Math.sin(t * 2.9) * 8e-3;
     canopy.scale.set(0.16 + 0.84 * k, 2.1 - 1.1 * k, 0.16 + 0.84 * k);
-    canopy.position.y = 2.48 - 0.31 * canopy.scale.y;
+    canopy.position.y = 3.38 - 0.36 * canopy.scale.y;
     canopyRim.scale.set(0.16 + 0.84 * k, 0.16 + 0.84 * k, 1);
-    canopyRim.position.y = canopy.position.y - 0.31 * canopy.scale.y;
+    canopyRim.position.y = canopy.position.y - 0.36 * canopy.scale.y;
     for (const tilt of ribTilts) tilt.rotation.z = 0.14 + k * 1.08;
     umbrella.rotation.z = 0.14 + sway;
     umbrella.rotation.x = 1.22 - (1 - k) * 0.35;
-    bima.holdArm = [lerp2(-0.28, -0.52, k), 0.32, lerp2(-0.4, -0.92, k)];
+    bima.holdArm = [lerp2(-0.3, -0.58, k), 0.32, lerp2(-0.45, -1, k)];
     return k;
   }
   var photo = new Group();

@@ -30365,6 +30365,7 @@ void main() {
     return g2;
   }
   var rakaKey = holdR(raka, bigKey(), 0, -0.25, 0.3);
+  rakaKey.scale.setScalar(0.72);
   var rakaPhone = holdR(raka, phone("#a8e0ff"), 0, -0.1, 0.32);
   rakaPhone.visible = false;
   function place(a, x, z, ry, pose, f) {
@@ -30781,7 +30782,7 @@ void main() {
     const [spx, spz] = setPos(t, speaker);
     const closeOf = (k, tt) => {
       const [ax, az] = setPos(tt, k);
-      return [[ax * 0.94, 3.05, az + 4.9], [ax, 1.95, az]];
+      return [[ax * 0.94, 3.25, az + 5.7], [ax, 2.05, az]];
     };
     if (t >= 5.79 && t < 71 && !moving(t)) {
       const [curP, curL] = closeOf(speaker, t);

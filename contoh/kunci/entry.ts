@@ -273,7 +273,7 @@ function bigKey(){const g=new THREE.Group();
   put(g,box(0.34,0.14,0.09,"#e8c44a"),0.16,-0.38,0);
   put(g,box(0.28,0.14,0.09,"#d9b23a"),0.13,-0.62,0);
   return g;}
-const rakaKey=holdR(raka,bigKey(),0,-0.25,0.3);
+const rakaKey=holdR(raka,bigKey(),0,-0.25,0.3);rakaKey.scale.setScalar(0.72);
 const rakaPhone=holdR(raka,phone("#a8e0ff"),0,-0.1,0.32);
 rakaPhone.visible=false;
 
@@ -588,7 +588,7 @@ function update(t:number){
   // bergantian tiap ganti bicara, transisi 1,6 detik tanpa kamera kejut.
   const closeOf=(k:string,tt:number):[[number,number,number],[number,number,number]]=>{
     const[ax,az]=setPos(tt,k);
-    return[[ax*0.94,3.05,az+4.9],[ax,1.95,az]];
+    return[[ax*0.94,3.25,az+5.7],[ax,2.05,az]];
   };
   if(t>=5.79&&t<71&&!moving(t)){
     const[curP,curL]=closeOf(speaker,t);

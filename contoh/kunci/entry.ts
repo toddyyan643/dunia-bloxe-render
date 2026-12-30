@@ -433,7 +433,7 @@ function setPos(t:number,k:string):[number,number]{
   if(kk>=1)return b;
   // titik singgah agar tidak tembus dinding: keluar teras, sepanjang jalan, pintu dapur
   const off=k==="raka"?0:k==="dedi"?2.6:-2.6;
-  const via:[number,number]=i===1?[off,0.5]:i===2?[8,6.4+off*0.35]:[off*0.45,-6.2];
+  const via:[number,number]=i===1?[off,0.5]:i===2?[8,6.4+off*0.9]:[off*0.45,-6.2];
   if(kk<0.5){const u=seg(kk,0,0.5);return[lerp(a[0],via[0],u),lerp(a[1],via[1],u)];}
   const u=seg(kk,0.5,1);return[lerp(via[0],b[0],u),lerp(via[1],b[1],u)];
 }
@@ -514,9 +514,11 @@ function update(t:number){
     [46.32,[17.0,3.5,16.5],[17.2,2.2,4.7]],
     [52.01,[14.6,3.5,16.5],[14.8,2.2,4.6]],
     // pulang masuk dapur lewat pintu yang dibuka kuncinya
-    [55.55,[17.0,5.5,16.5],[16.0,2.4,4.7]],
-    [57.4,[7.8,3.9,-10.5],[0.5,2.1,-9.5]],
-    [59.2,[6.8,3.8,-12.5],[-0.5,2.0,-15.8]],
+    [55.55,[13.0,4.8,16.5],[15.0,2.4,4.7]],
+    [56.8,[5.0,4.2,11.0],[7.0,2.3,3.5]],
+    [58.2,[0.5,3.8,-1.5],[0.5,2.2,-6.5]],
+    [59.4,[0.0,3.7,-12.0],[0.0,2.2,-6.8]],
+    [60.2,[5.5,3.7,-13.5],[-0.5,2.1,-16.0]],
     [60.83,[-0.7,3.4,-8.5],[-0.8,2.0,-17.0]],
     [65.41,[0.0,4.2,-8.5],[0.0,2.3,-17.1]],
     [71.0,[0.0,4.8,-8.3],[0.0,2.5,-17.1]],

@@ -30779,9 +30779,28 @@ void main() {
     ];
     const [cp, cl] = camPath(t, CIN);
     const [spx, spz] = setPos(t, speaker);
-    camera.position.set(cp[0], cp[1], cp[2]);
-    if (moving(t)) camera.lookAt(spx, 2.2, spz);
-    else camera.lookAt(cl[0], cl[1], cl[2]);
+    const closeOf = (k, tt) => {
+      const [ax, az] = setPos(tt, k);
+      return [[ax * 0.94, 3.05, az + 4.9], [ax, 1.95, az]];
+    };
+    if (t >= 5.79 && t < 71 && !moving(t)) {
+      const [curP, curL] = closeOf(speaker, t);
+      let fromP = cp, fromL = cl;
+      if (idx > 1) {
+        const [pp, pl] = closeOf(SPEAKER[idx - 1], STARTS[idx] - 0.01);
+        fromP = pp;
+        fromL = pl;
+      }
+      const kk = seg(t - STARTS[idx], 0, 1.6);
+      const mix3 = (a, b) => [lerp2(a[0], b[0], kk), lerp2(a[1], b[1], kk), lerp2(a[2], b[2], kk)];
+      const zp = mix3(fromP, curP), zl = mix3(fromL, curL);
+      camera.position.set(zp[0], zp[1], zp[2]);
+      camera.lookAt(zl[0], zl[1], zl[2]);
+    } else {
+      camera.position.set(cp[0], cp[1], cp[2]);
+      if (moving(t)) camera.lookAt(spx, 2.2, spz);
+      else camera.lookAt(cl[0], cl[1], cl[2]);
+    }
     window.focusPoint = [spx, 2.2, spz];
     return BIG[idx];
   }

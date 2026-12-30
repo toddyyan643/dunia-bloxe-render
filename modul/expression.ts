@@ -189,14 +189,20 @@ export class ExpressionRig {
     this.lastTilt = this.cur.headTilt;
     this.sway += (-this.sway * 14 - tiltVel * 0.55) * dt;
     const hairSway = this.sway * 0.12 + Math.sin(t * 1.9) * 0.012;
-    // partikel emosi melayang
+    // Partikel emosi (hati/keringat/air mata) HANYA sebentar di momen
+    // puncak: muncul 1,2 detik pertama sejak emosi berganti, memudar
+    // keluar, lalu hilang. Ekspresi wajah tetap natural sesudahnya,
+    // partikel tidak muncul terus-menerus sepanjang baris.
     if (this.cur.particle !== this.particleKind) this.buildParticles(this.cur.particle);
+    const pAge = t - this.blendStart;
+    const pEnv = smooth(pAge / 0.15) * (1 - smooth((pAge - 0.8) / 0.4));
+    this.particles.visible = pEnv > 0.01 && this.cur.particle !== "none";
     for (const p of this.particles.children) {
       const ph = (p.userData.phase as number) ?? 0;
       p.position.y += Math.sin(t * 2.4 + ph) * 0.0009;
       p.rotation.z = Math.sin(t * 2 + ph) * 0.18;
-      const s = 1 + Math.sin(t * 3.1 + ph) * 0.1;
-      p.scale.setScalar(Math.max(0.2, s) * (p.userData.baseScale ?? (p.userData.baseScale = p.scale.x)));
+      const s = (1 + Math.sin(t * 3.1 + ph) * 0.1) * pEnv;
+      p.scale.setScalar(Math.max(0.001, s) * (p.userData.baseScale ?? (p.userData.baseScale = p.scale.x)));
     }
     return {
       face: {

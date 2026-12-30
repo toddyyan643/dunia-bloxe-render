@@ -189,8 +189,9 @@ export class Character {
     else this.buildHair();
 
     for (const side of [1, -1]) {
-      const c = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 18), mat("#f0a488", 0.25));
-      add(this.head, c, side * 0.55, 0.38, 0.45);
+      // pipi halus tipis natural, bukan bentol besar menonjol
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), mat("#f6b8a0", 0.35));
+      add(this.head, c, side * 0.52, 0.4, 0.52);
       c.visible = false;
       this.cheeks.push(c);
     }
@@ -249,10 +250,10 @@ export class Character {
     c.lineJoin = "round";
 
     // rona pipi
-    c.fillStyle = "rgba(230,90,80,0.18)";
-    for (const x of [40, 216]) {
+    c.fillStyle = "rgba(235,120,105,0.12)"; // blush tipis natural
+    for (const x of [44, 212]) {
       c.beginPath();
-      c.ellipse(x, 150, 25, 16, 0, 0, 7);
+      c.ellipse(x, 152, 17, 10, 0, 0, 7);
       c.fill();
     }
 
@@ -395,7 +396,7 @@ export class Character {
   setPuff(v: number) {
     this.cheeks.forEach((c) => {
       c.visible = v > 0.01;
-      c.scale.set(v, v * 0.9, v * 0.85);
+      c.scale.set(v, v * 0.55, v * 0.16); // pipih menempel wajah, tidak menonjol
     });
   }
 }

@@ -29122,8 +29122,8 @@ void main() {
       if (opts.hair) opts.hair(this.head);
       else this.buildHair();
       for (const side of [1, -1]) {
-        const c = new Mesh(new SphereGeometry(0.38, 24, 18), mat("#f0a488", 0.25));
-        add(this.head, c, side * 0.55, 0.38, 0.45);
+        const c = new Mesh(new SphereGeometry(0.3, 24, 18), mat("#f6b8a0", 0.35));
+        add(this.head, c, side * 0.52, 0.4, 0.52);
         c.visible = false;
         this.cheeks.push(c);
       }
@@ -29175,10 +29175,10 @@ void main() {
       c.clearRect(0, 0, 256, 256);
       c.lineCap = "round";
       c.lineJoin = "round";
-      c.fillStyle = "rgba(230,90,80,0.18)";
-      for (const x of [40, 216]) {
+      c.fillStyle = "rgba(235,120,105,0.12)";
+      for (const x of [44, 212]) {
         c.beginPath();
-        c.ellipse(x, 150, 25, 16, 0, 0, 7);
+        c.ellipse(x, 152, 17, 10, 0, 0, 7);
         c.fill();
       }
       for (const s of [-1, 1]) {
@@ -29314,7 +29314,7 @@ void main() {
     setPuff(v) {
       this.cheeks.forEach((c) => {
         c.visible = v > 0.01;
-        c.scale.set(v, v * 0.9, v * 0.85);
+        c.scale.set(v, v * 0.55, v * 0.16);
       });
     }
   };
@@ -30336,12 +30336,15 @@ void main() {
       this.sway += (-this.sway * 14 - tiltVel * 0.55) * dt;
       const hairSway = this.sway * 0.12 + Math.sin(t * 1.9) * 0.012;
       if (this.cur.particle !== this.particleKind) this.buildParticles(this.cur.particle);
+      const pAge = t - this.blendStart;
+      const pEnv = smooth2(pAge / 0.15) * (1 - smooth2((pAge - 0.8) / 0.4));
+      this.particles.visible = pEnv > 0.01 && this.cur.particle !== "none";
       for (const p of this.particles.children) {
         const ph = p.userData.phase ?? 0;
         p.position.y += Math.sin(t * 2.4 + ph) * 9e-4;
         p.rotation.z = Math.sin(t * 2 + ph) * 0.18;
-        const s = 1 + Math.sin(t * 3.1 + ph) * 0.1;
-        p.scale.setScalar(Math.max(0.2, s) * (p.userData.baseScale ?? (p.userData.baseScale = p.scale.x)));
+        const s = (1 + Math.sin(t * 3.1 + ph) * 0.1) * pEnv;
+        p.scale.setScalar(Math.max(1e-3, s) * (p.userData.baseScale ?? (p.userData.baseScale = p.scale.x)));
       }
       return {
         face: {
@@ -30947,7 +30950,7 @@ void main() {
       const dp = clonePose(a.dispPose);
       if (a.holdArm) dp.armR = [...a.holdArm];
       a.c.setPose(dp);
-      a.c.setPuff(a.cheek * 0.42);
+      a.c.setPuff(a.cheek * 0.3);
       a.hairGroup.rotation.z = a.hairSway;
       a.placed = false;
     }

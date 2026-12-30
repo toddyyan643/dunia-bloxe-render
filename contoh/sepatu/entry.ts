@@ -476,7 +476,7 @@ function applyPhysics(t: number) {
     const dp = clonePose(a.dispPose);
     if (a.holdArm) dp.armR = [...a.holdArm] as Pose["armR"]; // tangan payung stabil, termasuk saat jalan
     a.c.setPose(dp);
-    a.c.setPuff(a.cheek * 0.42);
+    a.c.setPuff(a.cheek * 0.3); // blush kecil halus, bukan bentol
     a.hairGroup.rotation.z = a.hairSway; // rambut bergoyang mengikuti gerak kepala
     a.placed = false;
   }

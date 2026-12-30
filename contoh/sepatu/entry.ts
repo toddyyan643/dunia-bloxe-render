@@ -206,6 +206,12 @@ neighborHouse(-1, -8, 7.4, 11, "#eef6ee", "#7a9ab0");
 neighborHouse(6.5, -7.5, 7.4, 9.5, "#fdf3f3", "#8a6a4a");
 neighborHouse(-38, -8, 12, 11, "#f7fafc", "#7a9ab0");                   // pengisi kota jauh
 neighborHouse(44, -9, 13, 12, "#eef6ee", "#b3262e");
+{ // halte: papan + atap + bangku di belakang aktor latar 2
+  put(scene, signBoard("HALTE", 5.5, "#2563d8"), -1, 6.4, -3.6);
+  const roofH = put(scene, box(9, 0.3, 3.4, "#2563d8"), -1, 5.4, -3.4); roofH.rotation.x = 0.1;
+  for (const px of [-5.2, 3.2]) put(scene, box(0.35, 5.4, 0.35, "#5a6a76"), px, 2.7, -3.4);
+  put(scene, box(7.5, 0.22, 1.1, "#a87a42"), -1, 1.15, -3.6);
+}
 
 // ---------- latar 3: warung (x=14) ----------
 {
@@ -373,7 +379,7 @@ const shoe = new THREE.Group();
   }
   const bow1 = box(0.34, 0.06, 0.12, "#ffd21f"); bow1.rotation.z = 0.6; put(shoe, bow1, -0.18, 0.66, -0.28);
   const bow2 = box(0.34, 0.06, 0.12, "#ffd21f"); bow2.rotation.z = -0.6; put(shoe, bow2, 0.18, 0.66, -0.28);
-  shoe.position.set(0, -0.55, 0.35); shoe.rotation.set(-0.5, 0.25, 0.1);
+  shoe.position.set(0, -0.55, 0.35); shoe.rotation.set(-0.15, -1.15, 0.35); // sisi merah + tali menghadap kamera, bukan sol putih
   shoe.scale.setScalar(1.35); // besar terbaca di close-up pembuka
   fajar.c.hand.add(shoe);
 }
@@ -381,8 +387,8 @@ function applyUmbrella(t: number) {
   // sepatu diangkat/ditunjukkan ke kamera depan, goyang halus hidup;
   // callback akhir diangkat lagi saat Tiara bilang dipakai lagi.
   const lift = 0.55 + seg(t, 0.15, 1.0) * 0.45 + seg(t, STARTS[10], STARTS[10] + 0.8) * 0.25;
-  shoe.rotation.z = 0.1 + Math.sin(t * 1.8) * 0.05;
-  shoe.rotation.x = -0.5 + Math.sin(t * 1.3) * 0.04;
+  shoe.rotation.z = 0.35 + Math.sin(t * 1.8) * 0.05;
+  shoe.rotation.x = -0.15 + Math.sin(t * 1.3) * 0.04; shoe.rotation.y = -1.15 + Math.sin(t * 0.9) * 0.08;
   shoe.position.y = -0.55 + lift * 0.22;
   fajar.holdArm = [-0.95, 0.25, -0.75]; // tangan kanan menyodorkan sepatu ke depan
   return lift;

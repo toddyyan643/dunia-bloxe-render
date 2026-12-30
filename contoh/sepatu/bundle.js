@@ -30601,6 +30601,13 @@ void main() {
   neighborHouse(-38, -8, 12, 11, "#f7fafc", "#7a9ab0");
   neighborHouse(44, -9, 13, 12, "#eef6ee", "#b3262e");
   {
+    put3(scene, signBoard("HALTE", 5.5, "#2563d8"), -1, 6.4, -3.6);
+    const roofH = put3(scene, box(9, 0.3, 3.4, "#2563d8"), -1, 5.4, -3.4);
+    roofH.rotation.x = 0.1;
+    for (const px of [-5.2, 3.2]) put3(scene, box(0.35, 5.4, 0.35, "#5a6a76"), px, 2.7, -3.4);
+    put3(scene, box(7.5, 0.22, 1.1, "#a87a42"), -1, 1.15, -3.6);
+  }
+  {
     const wx = 14;
     flatBox(13, 0.1, 7, "#e8eef2", wx, 0.05, -3.4);
     put3(scene, box(11, 8.5, 0.4, "#fbfcfd"), wx, 4.25, -7.4);
@@ -30794,14 +30801,15 @@ void main() {
     bow2.rotation.z = -0.6;
     put3(shoe, bow2, 0.18, 0.66, -0.28);
     shoe.position.set(0, -0.55, 0.35);
-    shoe.rotation.set(-0.5, 0.25, 0.1);
+    shoe.rotation.set(-0.15, -1.15, 0.35);
     shoe.scale.setScalar(1.35);
     fajar.c.hand.add(shoe);
   }
   function applyUmbrella(t) {
     const lift = 0.55 + seg(t, 0.15, 1) * 0.45 + seg(t, STARTS[10], STARTS[10] + 0.8) * 0.25;
-    shoe.rotation.z = 0.1 + Math.sin(t * 1.8) * 0.05;
-    shoe.rotation.x = -0.5 + Math.sin(t * 1.3) * 0.04;
+    shoe.rotation.z = 0.35 + Math.sin(t * 1.8) * 0.05;
+    shoe.rotation.x = -0.15 + Math.sin(t * 1.3) * 0.04;
+    shoe.rotation.y = -1.15 + Math.sin(t * 0.9) * 0.08;
     shoe.position.y = -0.55 + lift * 0.22;
     fajar.holdArm = [-0.95, 0.25, -0.75];
     return lift;

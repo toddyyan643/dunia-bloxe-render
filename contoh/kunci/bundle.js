@@ -30456,7 +30456,7 @@ void main() {
           a.poseTarget = a.pose;
           a.poseT = 0;
         }
-        a.poseT = Math.min(1, a.poseT + frameDt / 0.35);
+        a.poseT = Math.min(1, a.poseT + frameDt / 0.6);
         const k0 = a.poseT, kk = k0 * k0 * (3 - 2 * k0);
         const from = a.poseFrom, to = a.pose;
         const bl = (x, y) => x.map((v, j) => v + (y[j] - v) * kk);
@@ -30496,6 +30496,62 @@ void main() {
   var poundUpPose = P({ armR: [-2.5, 0.1, -0.9], armL: [0.3, 0.3, -0.6], torso: [-0.08, 0, 0], head: [-0.1, 0, 0] });
   var poundDownPose = P({ armR: [-1.7, 0.1, -0.15], armL: [0.3, 0.3, -0.6], torso: [0.16, 0, 0], head: [0.08, 0, 0] });
   var phoneShowPose = P({ armR: [-1.55, 0.05, -0.25], armL: [-0.7, 0.25, -0.6], torso: [0.1, -0.12, 0] });
+  var clonePose = (p) => ({
+    armL: [...p.armL],
+    armR: [...p.armR],
+    legL: [...p.legL],
+    legR: [...p.legR],
+    torso: [...p.torso],
+    head: [...p.head],
+    hipY: p.hipY
+  });
+  var mixPose = (a, b, k) => {
+    const o = clonePose(a);
+    const bl = (x, y) => x.map((v, j) => v + (y[j] - v) * k);
+    o.armL = bl(a.armL, b.armL);
+    o.armR = bl(a.armR, b.armR);
+    o.torso = bl(a.torso, b.torso);
+    o.head = bl(a.head, b.head);
+    o.hipY = a.hipY + (b.hipY - a.hipY) * k;
+    return o;
+  };
+  function lifePose(baseP, t, seed, speaking, lineAge, lookYaw, energy) {
+    const p = clonePose(baseP);
+    const br = Math.sin(t * 1.9 + seed * 2.1);
+    const sway = Math.sin(t * 0.9 + seed * 3.7);
+    p.torso[0] += br * 0.018;
+    p.torso[2] += sway * 0.03;
+    p.hipY += br * 0.012;
+    p.legL[0] += sway * 0.03;
+    p.legR[0] -= sway * 0.03;
+    p.head[1] += lookYaw * 0.55 + Math.sin(t * 0.7 + seed) * 0.04;
+    p.head[2] += sway * 0.025;
+    if (speaking) {
+      const g1 = Math.sin(t * 4.6 + seed * 5), g2 = Math.sin(t * 7.3 + seed * 2), beat = Math.max(0, Math.sin(t * 2.3 + seed * 4));
+      const amp = (0.16 + 0.13 * beat) * energy;
+      p.armR[0] += g1 * amp;
+      p.armR[2] += g2 * amp * 0.8;
+      p.armR[1] += Math.sin(t * 3.1 + seed) * 0.05 * energy;
+      p.armL[0] += Math.sin(t * 4.1 + seed * 3 + 1.4) * amp * 0.75;
+      p.armL[2] += Math.cos(t * 6.2 + seed) * amp * 0.6;
+      p.head[0] += Math.sin(t * 3.4 + seed * 2) * 0.045 * energy;
+      p.torso[0] += beat * 0.035 * energy;
+      p.torso[1] += Math.sin(t * 2.2 + seed) * 0.05;
+      p.hipY += Math.abs(Math.sin(t * 4.6 + seed * 5)) * 0.015 * energy;
+    } else {
+      p.armL[0] += Math.sin(t * 1.6 + seed * 2) * 0.05;
+      p.armR[0] += Math.cos(t * 1.4 + seed * 3) * 0.05;
+      p.armL[2] += Math.sin(t * 1.1 + seed) * 0.04;
+      p.armR[2] += Math.cos(t * 1.2 + seed * 2) * 0.04;
+      const nod = Math.pow(Math.max(0, Math.sin(t * 1.35 + seed * 6)), 6);
+      p.head[0] += nod * 0.09;
+      const react = Math.exp(-lineAge * 2.6) * Math.sin(Math.min(1, lineAge * 3) * Math.PI);
+      p.torso[0] -= react * 0.07;
+      p.head[0] -= react * 0.05;
+      p.hipY -= react * 0.02;
+    }
+    return p;
+  }
   var out = document.createElement("canvas");
   out.width = W;
   out.height = H;
@@ -30633,7 +30689,7 @@ void main() {
       }
       if (k === "dedi") {
         if (t < 4.6) {
-          pose = Math.sin(t * 9) > 0 ? poundUpPose : poundDownPose;
+          pose = mixPose(poundDownPose, poundUpPose, 0.5 + 0.5 * Math.sin(t * 7.2));
           f = face("shout", 0.8, 0.9);
         } else if (t < 14.78 && k !== speaker) {
           pose = shockPose;
@@ -30660,8 +30716,30 @@ void main() {
         pose = raisedPose;
         f = face("grin", -0.4);
       }
-      if (walk && t < 71) placeWalk(a, x, z, ry, face(k === speaker ? "flat" : "flat", 0.1));
-      else place(a, x, z, ry, pose, f);
+      const speaking = k === speaker && t < 71;
+      const lineAge = t - STARTS[idx];
+      if (speaking) {
+        const talk = 0.3 + 0.55 * Math.abs(Math.sin(t * 8.6 + a.seed * 4)) * Math.min(1, lineAge * 4);
+        f = {
+          ...f,
+          mouth: f.mouth === "shout" ? "shout" : "talk",
+          open: talk,
+          gx: Math.max(-1, Math.min(1, (ryFace - ry) * 1.4))
+        };
+      } else if (t < 71) {
+        f = { ...f, open: Math.min(f.open, 0.18), gx: Math.max(-1, Math.min(1, (ryFace - ry) * 1.4)) };
+      }
+      const energy = idx < 4 ? 1.25 : idx >= 12 ? 0.7 : 1;
+      pose = lifePose(pose, t, a.seed, speaking, lineAge, Math.max(-0.7, Math.min(0.7, ryFace - ry)), energy);
+      let px = x, pz = z;
+      if (!speaking && !walk && t < 71) {
+        const back = Math.exp(-lineAge * 2.2) * 0.22;
+        const dx = x - ox, dz = z - oz, dl = Math.hypot(dx, dz) || 1;
+        px += dx / dl * back;
+        pz += dz / dl * back;
+      }
+      if (walk && t < 71) placeWalk(a, px, pz, ry, f);
+      else place(a, px, pz, ry, pose, f);
     }
     doorPivot.rotation.y = (1 - seg(t, 0, 0.7)) * 1.15 + seg(t, 57.4, 58.2) * (1 - seg(t, 59.6, 60.4)) * 1.55;
     applyPhysics(t);

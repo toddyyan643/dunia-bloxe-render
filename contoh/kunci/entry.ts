@@ -329,7 +329,7 @@ function applyPhysics(t:number){
     if(!disp||a.walking){(a as any).dispPose=a.pose;(a as any).poseFrom=a.pose;(a as any).poseT=1;}
     else{
       if((a as any).poseTarget!==a.pose){(a as any).poseFrom=disp;(a as any).poseTarget=a.pose;(a as any).poseT=0;}
-      (a as any).poseT=Math.min(1,((a as any).poseT as number)+frameDt/0.35);
+      (a as any).poseT=Math.min(1,((a as any).poseT as number)+frameDt/0.6);
       const k0=(a as any).poseT as number,kk=k0*k0*(3-2*k0);
       const from=(a as any).poseFrom as Pose,to=a.pose;
       const bl=(x:number[],y:number[])=>x.map((v,j)=>v+(y[j]-v)*kk);
@@ -359,6 +359,48 @@ const lockPose=P({armR:[-1.45,0.05,-0.35],armL:[0.3,0.3,-0.6],torso:[0.14,-0.2,0
 const poundUpPose=P({armR:[-2.5,0.1,-0.9],armL:[0.3,0.3,-0.6],torso:[-0.08,0,0],head:[-0.1,0,0]});
 const poundDownPose=P({armR:[-1.7,0.1,-0.15],armL:[0.3,0.3,-0.6],torso:[0.16,0,0],head:[0.08,0,0]}); // menggedor pintu
 const phoneShowPose=P({armR:[-1.55,0.05,-0.25],armL:[-0.7,0.25,-0.6],torso:[0.1,-0.12,0]}); // menunjukkan HP rekaman
+
+
+// ---------- lapisan gerak hidup (anti kaku, ala dracin) ----------
+const clonePose=(p:Pose):Pose=>({armL:[...p.armL] as Pose["armL"],armR:[...p.armR] as Pose["armR"],
+  legL:[...p.legL] as Pose["legL"],legR:[...p.legR] as Pose["legR"],
+  torso:[...p.torso] as Pose["torso"],head:[...p.head] as Pose["head"],hipY:p.hipY});
+const mixPose=(a:Pose,b:Pose,k:number):Pose=>{const o=clonePose(a);
+  const bl=(x:number[],y:number[])=>x.map((v,j)=>v+(y[j]-v)*k);
+  o.armL=bl(a.armL,b.armL) as Pose["armL"];o.armR=bl(a.armR,b.armR) as Pose["armR"];
+  o.torso=bl(a.torso,b.torso) as Pose["torso"];o.head=bl(a.head,b.head) as Pose["head"];
+  o.hipY=a.hipY+(b.hipY-a.hipY)*k;return o;};
+// Gestur bicara + napas + goyangan berat badan + reaksi pendengar, semua
+// kontinu terhadap waktu (deterministik per frame, tanpa lompatan pose).
+function lifePose(baseP:Pose,t:number,seed:number,speaking:boolean,lineAge:number,lookYaw:number,energy:number):Pose{
+  const p=clonePose(baseP);
+  const br=Math.sin(t*1.9+seed*2.1);              // napas
+  const sway=Math.sin(t*0.9+seed*3.7);            // geser berat badan
+  p.torso[0]+=br*0.018;p.torso[2]+=sway*0.03;p.hipY+=br*0.012;
+  p.legL[0]+=sway*0.03;p.legR[0]-=sway*0.03;
+  p.head[1]+=lookYaw*0.55+Math.sin(t*0.7+seed)*0.04;
+  p.head[2]+=sway*0.025;
+  if(speaking){
+    // gestur tangan mengikuti irama bicara: ayunan dua frekuensi + penekanan
+    const g1=Math.sin(t*4.6+seed*5),g2=Math.sin(t*7.3+seed*2),beat=Math.max(0,Math.sin(t*2.3+seed*4));
+    const amp=(0.16+0.13*beat)*energy;
+    p.armR[0]+=g1*amp;p.armR[2]+=g2*amp*0.8;p.armR[1]+=Math.sin(t*3.1+seed)*0.05*energy;
+    p.armL[0]+=Math.sin(t*4.1+seed*3+1.4)*amp*0.75;p.armL[2]+=Math.cos(t*6.2+seed)*amp*0.6;
+    p.head[0]+=Math.sin(t*3.4+seed*2)*0.045*energy;      // anggukan bicara
+    p.torso[0]+=beat*0.035*energy;p.torso[1]+=Math.sin(t*2.2+seed)*0.05;
+    p.hipY+=Math.abs(Math.sin(t*4.6+seed*5))*0.015*energy;
+  }else{
+    // pendengar tetap hidup: tangan berayun kecil, angguk reaksi berkala
+    p.armL[0]+=Math.sin(t*1.6+seed*2)*0.05;p.armR[0]+=Math.cos(t*1.4+seed*3)*0.05;
+    p.armL[2]+=Math.sin(t*1.1+seed)*0.04;p.armR[2]+=Math.cos(t*1.2+seed*2)*0.04;
+    const nod=Math.pow(Math.max(0,Math.sin(t*1.35+seed*6)),6);
+    p.head[0]+=nod*0.09;
+    // reaksi kaget di awal baris lawan bicara: badan mundur halus lalu kembali
+    const react=Math.exp(-lineAge*2.6)*Math.sin(Math.min(1,lineAge*3)*Math.PI);
+    p.torso[0]-=react*0.07;p.head[0]-=react*0.05;p.hipY-=react*0.02;
+  }
+  return p;
+}
 
 // ---------- overlay ----------
 const out=document.createElement("canvas");out.width=W;out.height=H;document.body.appendChild(out);
@@ -470,7 +512,7 @@ function update(t:number){
       else{pose=explainPose;if(k!==speaker)f=face(t>52?"smile":"flat",0.2);}
     }
     if(k==="dedi"){
-      if(t<4.6){pose=Math.sin(t*9)>0?poundUpPose:poundDownPose;f=face("shout",0.8,0.9);} // menggedor dari luar
+      if(t<4.6){pose=mixPose(poundDownPose,poundUpPose,0.5+0.5*Math.sin(t*7.2));f=face("shout",0.8,0.9);} // menggedor dari luar
       else if(t<14.78&&k!==speaker){pose=shockPose;f=face("o",-0.7);}
       else if(t>=60.83&&k!==speaker){pose=bowPose;f=face("wavy",-0.5);}  // menyesal di dapur
       else if(k!==speaker){pose=sternPose;f=face(t>52?"smile":"flat",0.4);}
@@ -481,8 +523,24 @@ function update(t:number){
       else{pose=P({armL:[-0.7,0.25,-0.6],armR:[0.2,0.3,-0.5]});f=face(t>52?"smile":"flat",0.2);}
     }
     if(t>=71){pose=raisedPose;f=face("grin",-0.4);}
-    if(walk&&t<71)placeWalk(a,x,z,ry,face(k===speaker?"flat":"flat",0.1));
-    else place(a,x,z,ry,pose,f);
+    const speaking=k===speaker&&t<71;
+    const lineAge=t-STARTS[idx];
+    if(speaking){
+      // mulut membuka-menutup mengikuti bicara, alis sesuai emosi baris
+      const talk=0.3+0.55*Math.abs(Math.sin(t*8.6+a.seed*4))*Math.min(1,lineAge*4);
+      f={...f,mouth:f.mouth==="shout"?"shout":"talk",open:talk,
+         gx:Math.max(-1,Math.min(1,(ryFace-ry)*1.4))};
+    }else if(t<71){
+      f={...f,open:Math.min(f.open,0.18),gx:Math.max(-1,Math.min(1,(ryFace-ry)*1.4))};
+    }
+    const energy=idx<4?1.25:idx>=12?0.7:1.0;
+    pose=lifePose(pose,t,a.seed,speaking,lineAge,Math.max(-0.7,Math.min(0.7,ryFace-ry)),energy);
+    // pendengar mundur selangkah kecil saat baris baru mulai (reaksi natural)
+    let px=x,pz=z;
+    if(!speaking&&!walk&&t<71){const back=Math.exp(-lineAge*2.2)*0.22;
+      const dx=x-ox,dz=z-oz,dl=Math.hypot(dx,dz)||1;px+=dx/dl*back;pz+=dz/dl*back;}
+    if(walk&&t<71)placeWalk(a,px,pz,ry,f);
+    else place(a,px,pz,ry,pose,f);
   }
   // pintu: terbuka di frame pertama, DIBANTING tertutup 0-0,7 dtk lalu terkunci;
   // dibuka lagi hanya saat masuk dapur (54-58,5) lalu ditutup di belakang mereka.

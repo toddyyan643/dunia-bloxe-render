@@ -51,8 +51,8 @@ jobs:
           node --version
           google-chrome --version || chromium --version || chromium-browser --version
 
-      - name: Build bundle contoh payung
-        run: bash build.sh contoh/payung
+      - name: Build bundle contoh sepatu
+        run: bash build.sh contoh/sepatu
 
       - name: Render shard frame ${{ matrix.start }}-${{ matrix.end }} (CPU SwiftShader)
         env:
@@ -60,7 +60,7 @@ jobs:
           WORKERS: "4"
           FRAME_START: "${{ matrix.start }}"
           FRAME_END: "${{ matrix.end }}"
-          CONTOH: "contoh/payung"
+          CONTOH: "contoh/sepatu"
         run: |
           xvfb-run -a -s "-screen 0 720x1280x24" bash run.sh
           ls frames | wc -l
@@ -101,7 +101,7 @@ jobs:
       - name: Upload hasil MP4 final sebagai artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dunia-bloxe-film-payung
-          path: dunia-bloxe-film-payung.mp4
+          name: dunia-bloxe-film-sepatu
+          path: dunia-bloxe-film-sepatu.mp4
           if-no-files-found: error
           retention-days: 30

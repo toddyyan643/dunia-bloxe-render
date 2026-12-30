@@ -681,7 +681,9 @@ function update(t: number) {
   const [cp, cl] = camPath(t, CIN);
   const [spx, spz] = setPos(t, speaker);
   // Zoom halus ke pembicara: satu karakter utuh full body memenuhi frame,
-  // bergantian tiap ganti bicara, transisi 1,6 detik tanpa kamera kejut.
+  // bergantian tiap ganti bicara. Timing pas: transisi mulai tepat di
+  // awal baris bicara (S[idx]), 0,9 detik halus, lalu shot ditahan
+  // sampai baris selesai agar ekspresi terbaca, tidak cepat/telat.
   const FACE_IDX = [2, 3, 8, 10]; // emosi kuat: close-up wajah; lain: full body utuh
   const closeOf = (k: string, tt: number, lineIdx = idx): [[number, number, number], [number, number, number]] => {
     const [ax, az] = setPos(tt, k);
@@ -693,14 +695,14 @@ function update(t: number) {
     const [curP, curL] = closeOf(speaker, t);
     let fromP = cp, fromL = cl;
     if (idx > 1) { const [pp, pl] = closeOf(SPEAKER[idx - 1], S[idx] - 0.01, idx - 1); fromP = pp; fromL = pl; }
-    const kk = seg(t - S[idx], 0, 1.6);
+    const kk = seg(t - S[idx], 0, 0.9);
     const mix3 = (a: number[], b: number[]): [number, number, number] =>
       [lerp(a[0], b[0], kk), lerp(a[1], b[1], kk), lerp(a[2], b[2], kk)];
     camP = mix3(fromP, curP); camL = mix3(fromL, curL);
     // two-shot depan sesekali: Tiara membela (baris 5) dan payung dibuka
     // lagi (baris 11, Fajar + Tiara + kanopi terlihat bersama)
     const twoShot = (a: string, b: string, start: number, end: number) => {
-      const f = seg(t, start, start + 1.2) * (1 - seg(t, end - 1.2, end));
+      const f = seg(t, start, start + 0.8) * (1 - seg(t, end - 0.8, end));
       if (f <= 0) return;
       const [ax, az] = setPos(t, a), [bx, bz] = setPos(t, b);
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;

@@ -31207,12 +31207,12 @@ void main() {
         fromP = pp;
         fromL = pl;
       }
-      const kk = seg(t - S[idx], 0, 1.6);
+      const kk = seg(t - S[idx], 0, 0.9);
       const mix3 = (a, b) => [lerp2(a[0], b[0], kk), lerp2(a[1], b[1], kk), lerp2(a[2], b[2], kk)];
       camP = mix3(fromP, curP);
       camL = mix3(fromL, curL);
       const twoShot = (a, b, start, end) => {
-        const f = seg(t, start, start + 1.2) * (1 - seg(t, end - 1.2, end));
+        const f = seg(t, start, start + 0.8) * (1 - seg(t, end - 0.8, end));
         if (f <= 0) return;
         const [ax, az] = setPos(t, a), [bx, bz] = setPos(t, b);
         const mx = (ax + bx) / 2, mz = (az + bz) / 2;

@@ -30581,7 +30581,7 @@ void main() {
     const kk = seg(t, SETS[i].t, SETS[i].t + 4.5);
     if (kk >= 1) return b;
     const off = k === "raka" ? 0 : k === "dedi" ? 2.6 : -2.6;
-    const via = i === 1 ? [off, 0.5] : i === 2 ? [8, 6.4 + off * 0.9] : [off * 0.45, -6.2];
+    const via = i === 1 ? [off, 0.5] : i === 2 ? [8 + off, 6.4 + off * 0.5] : [off * 0.45, -6.2];
     if (kk < 0.5) {
       const u2 = seg(kk, 0, 0.5);
       return [lerp2(a[0], via[0], u2), lerp2(a[1], via[1], u2)];
@@ -30700,9 +30700,10 @@ void main() {
       [75, [0, 4.4, -8.6], [0, 2.5, -17.1]]
     ];
     const [cp, cl] = camPath(t, CIN);
-    camera.position.set(cp[0], cp[1], cp[2]);
-    camera.lookAt(cl[0], cl[1], cl[2]);
     const [spx, spz] = setPos(t, speaker);
+    camera.position.set(cp[0], cp[1], cp[2]);
+    if (moving(t)) camera.lookAt(spx, 2.2, spz);
+    else camera.lookAt(cl[0], cl[1], cl[2]);
     window.focusPoint = [spx, 2.2, spz];
     return BIG[idx];
   }

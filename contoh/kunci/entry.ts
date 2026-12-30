@@ -433,7 +433,7 @@ function setPos(t:number,k:string):[number,number]{
   if(kk>=1)return b;
   // titik singgah agar tidak tembus dinding: keluar teras, sepanjang jalan, pintu dapur
   const off=k==="raka"?0:k==="dedi"?2.6:-2.6;
-  const via:[number,number]=i===1?[off,0.5]:i===2?[8,6.4+off*0.9]:[off*0.45,-6.2];
+  const via:[number,number]=i===1?[off,0.5]:i===2?[8+off,6.4+off*0.5]:[off*0.45,-6.2];
   if(kk<0.5){const u=seg(kk,0,0.5);return[lerp(a[0],via[0],u),lerp(a[1],via[1],u)];}
   const u=seg(kk,0.5,1);return[lerp(via[0],b[0],u),lerp(via[1],b[1],u)];
 }
@@ -525,8 +525,10 @@ function update(t:number){
     [75,[0.0,4.4,-8.6],[0.0,2.5,-17.1]],
   ];
   const[cp,cl]=camPath(t,CIN);
-  camera.position.set(cp[0],cp[1],cp[2]);camera.lookAt(cl[0],cl[1],cl[2]);
   const[spx,spz]=setPos(t,speaker);
+  camera.position.set(cp[0],cp[1],cp[2]);
+  // saat berpindah latar kamera selalu menatap pemeran utama, tidak kosong
+  if(moving(t))camera.lookAt(spx,2.2,spz);else camera.lookAt(cl[0],cl[1],cl[2]);
   (window as any).focusPoint=[spx,2.2,spz];
   return BIG[idx];
 }

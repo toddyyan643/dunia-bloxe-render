@@ -361,28 +361,28 @@ const wiryo = actor("ours", "H005", "B094", 1.02);  // quiff hitam + kemeja bati
 const umbrella = new THREE.Group();
 let canopy: THREE.Mesh, canopyRim: THREE.Mesh, ribTilts: THREE.Group[] = [];
 {
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.65, 10), mat("#5e3a1e", 0.45));
-  put(umbrella, shaft, 0, 1.52, 0);                                    // gagang panjang -0,3..3,35: kanopi jauh di atas rambut
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 4.05, 10), mat("#5e3a1e", 0.45));
+  put(umbrella, shaft, 0, 1.72, 0);                                    // gagang panjang -0,3..3,75: kanopi jauh di atas rambut
   const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.5, 10), mat("#8a5a2b", 0.5));
   put(umbrella, grip, 0, -0.05, 0);
   const hook = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.05, 10, 20, Math.PI), mat("#8a5a2b", 0.5));
   hook.rotation.z = Math.PI; put(umbrella, hook, 0.21, -0.3, 0);       // gagang melengkung J
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 10), mat("#d9b23a", 0.35));
-  put(umbrella, tip, 0, 3.62, 0);                                      // ujung atas
+  put(umbrella, tip, 0, 4.02, 0);                                      // ujung atas
   const hub = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), mat("#d9b23a", 0.35));
-  put(umbrella, hub, 0, 3.38, 0);
+  put(umbrella, hub, 0, 3.78, 0);
   // kanopi kuning 8 panel: scale xz membuka, scale y memanjang saat tertutup
   canopy = new THREE.Mesh(new THREE.ConeGeometry(1.88, 0.72, 8, 1, true),
     new THREE.MeshStandardMaterial({ color: "#ffd21f", roughness: 0.55, side: THREE.DoubleSide, flatShading: true }));
-  canopy.castShadow = true; put(umbrella, canopy, 0, 3.02, 0);
+  canopy.castShadow = true; put(umbrella, canopy, 0, 3.42, 0);
   canopyRim = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.05, 8, 8),
     new THREE.MeshStandardMaterial({ color: "#e8a812", roughness: 0.5, flatShading: true }));
   canopyRim.rotation.x = Math.PI / 2; canopyRim.rotation.z = Math.PI / 8;
-  put(umbrella, canopyRim, 0, 2.66, 0);
+  put(umbrella, canopyRim, 0, 3.06, 0);
   // 8 rusuk: pivot yaw + tilt, sudut membuka mengikuti openK
   ribTilts = [];
   for (let i = 0; i < 8; i++) {
-    const yaw = new THREE.Group(); yaw.position.set(0, 3.38, 0); yaw.rotation.y = (i / 8) * Math.PI * 2;
+    const yaw = new THREE.Group(); yaw.position.set(0, 3.78, 0); yaw.rotation.y = (i / 8) * Math.PI * 2;
     const tilt = new THREE.Group(); yaw.add(tilt);
     const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 2.05, 6), mat("#8a6a2a", 0.4));
     rib.position.y = -1.02; tilt.add(rib);                             // rusuk menjuntai dari hub
@@ -390,8 +390,8 @@ let canopy: THREE.Mesh, canopyRim: THREE.Mesh, ribTilts: THREE.Group[] = [];
     knob.position.y = -2.05; tilt.add(knob);
     umbrella.add(yaw); ribTilts.push(tilt);
   }
-  umbrella.position.set(0, 0.3, 0.1); // kanopi jelas di atas rambut, tidak menyentuh kepala/wajah
-  umbrella.rotation.set(1.22, 0, 0.14); // kompensasi siku: gagang tegak, kanopi di atas kepala
+  umbrella.position.set(0, 0.38, 0.1); // kanopi jelas di atas rambut, tidak menyentuh kepala/wajah
+  umbrella.rotation.set(1.22, 0, 0.24); // kompensasi siku: gagang tegak, kanopi di atas kepala
   bima.c.hand.add(umbrella);
 }
 // Buka-tutup payung murni fungsi waktu: dibuka detik pertama, ditutup saat
@@ -407,11 +407,12 @@ function applyUmbrella(t: number) {
   const k = umbrellaOpen(t);
   const sway = Math.sin(t * 1.7) * 0.02 + Math.sin(t * 2.9) * 0.008;   // goyang halus hidup
   canopy.scale.set(0.16 + 0.84 * k, 2.1 - 1.1 * k, 0.16 + 0.84 * k);
-  canopy.position.y = 3.38 - 0.36 * canopy.scale.y;
+  // tertutup pun kanopi diangkat (+0,5) agar tidak duduk seperti topi di rambut
+  canopy.position.y = 3.78 - 0.36 * canopy.scale.y + (1 - k) * 0.5;
   canopyRim.scale.set(0.16 + 0.84 * k, 0.16 + 0.84 * k, 1);
   canopyRim.position.y = canopy.position.y - 0.36 * canopy.scale.y;
-  for (const tilt of ribTilts) tilt.rotation.z = 0.14 + k * 1.08;      // rusuk membuka keluar
-  umbrella.rotation.z = 0.14 + sway;
+  for (const tilt of ribTilts) { tilt.rotation.z = 0.14 + k * 1.08; tilt.scale.set(1, 0.76 + 0.24 * k, 1); }
+  umbrella.rotation.z = 0.24 + sway; // miring keluar: rim menjauh dari rambut
   umbrella.rotation.x = 1.22 - (1 - k) * 0.35;                         // tertutup: dibawa miring
   // lengan kanan Bima selalu memegang payung: terangkat saat terbuka,
   // lebih rendah saat tertutup; gestur bicara tidak mengayun payung liar.

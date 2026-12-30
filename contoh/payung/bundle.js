@@ -30773,34 +30773,34 @@ void main() {
   var canopyRim;
   var ribTilts = [];
   {
-    const shaft = new Mesh(new CylinderGeometry(0.045, 0.045, 3.65, 10), mat("#5e3a1e", 0.45));
-    put3(umbrella, shaft, 0, 1.52, 0);
+    const shaft = new Mesh(new CylinderGeometry(0.045, 0.045, 4.05, 10), mat("#5e3a1e", 0.45));
+    put3(umbrella, shaft, 0, 1.72, 0);
     const grip = new Mesh(new CylinderGeometry(0.075, 0.075, 0.5, 10), mat("#8a5a2b", 0.5));
     put3(umbrella, grip, 0, -0.05, 0);
     const hook = new Mesh(new TorusGeometry(0.21, 0.05, 10, 20, Math.PI), mat("#8a5a2b", 0.5));
     hook.rotation.z = Math.PI;
     put3(umbrella, hook, 0.21, -0.3, 0);
     const tip = new Mesh(new ConeGeometry(0.09, 0.42, 10), mat("#d9b23a", 0.35));
-    put3(umbrella, tip, 0, 3.62, 0);
+    put3(umbrella, tip, 0, 4.02, 0);
     const hub = new Mesh(new SphereGeometry(0.13, 12, 10), mat("#d9b23a", 0.35));
-    put3(umbrella, hub, 0, 3.38, 0);
+    put3(umbrella, hub, 0, 3.78, 0);
     canopy = new Mesh(
       new ConeGeometry(1.88, 0.72, 8, 1, true),
       new MeshStandardMaterial({ color: "#ffd21f", roughness: 0.55, side: DoubleSide, flatShading: true })
     );
     canopy.castShadow = true;
-    put3(umbrella, canopy, 0, 3.02, 0);
+    put3(umbrella, canopy, 0, 3.42, 0);
     canopyRim = new Mesh(
       new TorusGeometry(1.88, 0.05, 8, 8),
       new MeshStandardMaterial({ color: "#e8a812", roughness: 0.5, flatShading: true })
     );
     canopyRim.rotation.x = Math.PI / 2;
     canopyRim.rotation.z = Math.PI / 8;
-    put3(umbrella, canopyRim, 0, 2.66, 0);
+    put3(umbrella, canopyRim, 0, 3.06, 0);
     ribTilts = [];
     for (let i = 0; i < 8; i++) {
       const yaw = new Group();
-      yaw.position.set(0, 3.38, 0);
+      yaw.position.set(0, 3.78, 0);
       yaw.rotation.y = i / 8 * Math.PI * 2;
       const tilt = new Group();
       yaw.add(tilt);
@@ -30813,8 +30813,8 @@ void main() {
       umbrella.add(yaw);
       ribTilts.push(tilt);
     }
-    umbrella.position.set(0, 0.3, 0.1);
-    umbrella.rotation.set(1.22, 0, 0.14);
+    umbrella.position.set(0, 0.38, 0.1);
+    umbrella.rotation.set(1.22, 0, 0.24);
     bima.c.hand.add(umbrella);
   }
   function umbrellaOpen(t) {
@@ -30828,11 +30828,14 @@ void main() {
     const k = umbrellaOpen(t);
     const sway = Math.sin(t * 1.7) * 0.02 + Math.sin(t * 2.9) * 8e-3;
     canopy.scale.set(0.16 + 0.84 * k, 2.1 - 1.1 * k, 0.16 + 0.84 * k);
-    canopy.position.y = 3.38 - 0.36 * canopy.scale.y;
+    canopy.position.y = 3.78 - 0.36 * canopy.scale.y + (1 - k) * 0.5;
     canopyRim.scale.set(0.16 + 0.84 * k, 0.16 + 0.84 * k, 1);
     canopyRim.position.y = canopy.position.y - 0.36 * canopy.scale.y;
-    for (const tilt of ribTilts) tilt.rotation.z = 0.14 + k * 1.08;
-    umbrella.rotation.z = 0.14 + sway;
+    for (const tilt of ribTilts) {
+      tilt.rotation.z = 0.14 + k * 1.08;
+      tilt.scale.set(1, 0.76 + 0.24 * k, 1);
+    }
+    umbrella.rotation.z = 0.24 + sway;
     umbrella.rotation.x = 1.22 - (1 - k) * 0.35;
     bima.holdArm = [lerp2(-0.3, -0.58, k), 0.32, lerp2(-0.45, -1, k)];
     return k;

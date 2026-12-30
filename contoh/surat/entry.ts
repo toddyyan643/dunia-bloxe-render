@@ -879,6 +879,16 @@ function update(t: number) {
     camP = mix3(fromP, curP); camL = mix3(fromL, curL);
     // two-shot depan berdua full body: Zahra menjelaskan (baris 5) dan
     // surat asli dibacakan (baris 11, Zahra + Yusuf + amplop bersama)
+    const twoShot = (a: string, b: string, start: number, end: number) => {
+      const f = seg(t, start, start + 0.8) * (1 - seg(t, end - 0.8, end));
+      if (f <= 0) return;
+      const [ax, az] = setPos(t, a), [bx, bz] = setPos(t, b);
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+      const sep = Math.hypot(ax - bx, az - bz);
+      const dist2 = Math.max(8.2, sep * 2.1 + 3.6);
+      camP = [lerp(camP[0], mx, f), lerp(camP[1], 3.4, f), lerp(camP[2], mz + dist2, f)];
+      camL = [lerp(camL[0], mx, f), lerp(camL[1], 2.2, f), lerp(camL[2], mz, f)];
+    };
     if (idx === 4) twoShot("zahra", "yusuf", S[4], S[5]);
     if (idx === 10) twoShot("zahra", "yusuf", S[10], S[11]);
     // INSERT layar laptop bukti melacak: paruh kedua baris Yusuf hacker,

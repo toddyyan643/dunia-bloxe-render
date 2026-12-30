@@ -31622,6 +31622,16 @@ void main() {
       const mix3 = (a, b) => [lerp2(a[0], b[0], kk), lerp2(a[1], b[1], kk), lerp2(a[2], b[2], kk)];
       camP = mix3(fromP, curP);
       camL = mix3(fromL, curL);
+      const twoShot = (a, b, start, end) => {
+        const f = seg(t, start, start + 0.8) * (1 - seg(t, end - 0.8, end));
+        if (f <= 0) return;
+        const [ax, az] = setPos(t, a), [bx, bz] = setPos(t, b);
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+        const sep = Math.hypot(ax - bx, az - bz);
+        const dist2 = Math.max(8.2, sep * 2.1 + 3.6);
+        camP = [lerp2(camP[0], mx, f), lerp2(camP[1], 3.4, f), lerp2(camP[2], mz + dist2, f)];
+        camL = [lerp2(camL[0], mx, f), lerp2(camL[1], 2.2, f), lerp2(camL[2], mz, f)];
+      };
       if (idx === 4) twoShot("zahra", "yusuf", S[4], S[5]);
       if (idx === 10) twoShot("zahra", "yusuf", S[10], S[11]);
       if (idx === 6) {

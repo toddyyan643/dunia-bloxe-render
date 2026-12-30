@@ -14,7 +14,7 @@ import { ExpressionRig, type Emotion2 } from "../../modul/expression";
  *             baju B272 Batik Toska motif batik (tas selempang)
  *   Tiara     rambut H148 Panjang Ikal merah tembaga aksen pita,
  *             baju B198 Cardigan Pink Fanta motif bunga + rok (kalung)
- *   Bu Ratih rambut H005 Quiff Dewasa hitam pekat,
+ *   Bu Ratih rambut H033 Cepol Atas (sanggul) cokelat tua rapi,
  *             baju B094 Kemeja Hijau Daun motif batik (kacamata)
  * Pilihan outfit: SATU outfit harian bercorak per tokoh untuk semua
  * adegan (applyOutfit sekali saja); adegan sekolah tetap terbaca
@@ -361,7 +361,7 @@ function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string, scal
 // jarak wajah dijaga >= ~2,4 unit; Fajar pemeran utama selalu disorot
 const fajar = actor("ours", "H003", "B432", 0.97); // belah tengah hitam + seragam SMP polos   // spiky jabrik pendek cokelat + batik toska
 const tiara = actor("girl", "H112", "B433", 0.95); // kuncir dua hitam aksen + seragam SMA polos rok  // panjang ikal tembaga + cardigan bunga pink
-const ratih = actor("girl", "H034", "B253", 1.02); // pixie cokelat + batik hijau bercorak  // quiff hitam + kemeja batik hijau, kacamata
+const ratih = actor("girl", "H033", "B253", 1.02); // sanggul cepol atas cokelat rapi ibu guru berwibawa + batik hijau bercorak
 
 // ---------- properti signature: sepatu merah di tangan kanan Fajar ----------
 const shoe = new THREE.Group();

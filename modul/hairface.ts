@@ -55,7 +55,7 @@ export const HAIRFACE_SHAPES: HairShapeDef[] = [
   { id:"buzz",          name:"Buzz Cepak",     volume:.16, fringe:"tanpa",        fringeLen:0,   sideLock:.15, backLen:.45, spikes:0,  curl:0,  extra:"buzz" },
   { id:"ponytail",      name:"Ponytail",       volume:.4,  fringe:"jagged",       fringeLen:.38, sideLock:.7,  backLen:.8,  spikes:0,  curl:0,  extra:"ponytail" },
   { id:"twintail",      name:"Kuncir Dua",     volume:.42, fringe:"lurus",        fringeLen:.34, sideLock:.5,  backLen:.85, spikes:0,  curl:0,  extra:"twintail" },
-  { id:"bun",           name:"Cepol Atas",     volume:.38, fringe:"jagged",       fringeLen:.36, sideLock:.55, backLen:.8,  spikes:0,  curl:0,  extra:"bun" },
+  { id:"bun",           name:"Cepol Atas",     volume:.34, fringe:"belah-samping",fringeLen:.4,  sideLock:.35, backLen:.7,  spikes:0,  curl:0,  extra:"bun" },
   { id:"pixie",         name:"Pixie",          volume:.34, fringe:"sapu",         fringeLen:.36, sideLock:.45, backLen:.55, spikes:4,  curl:0,  extra:"none" },
   { id:"wolf",          name:"Wolf Cut",       volume:.46, fringe:"jagged",       fringeLen:.44, sideLock:1.05,backLen:1.3, spikes:6,  curl:.3, extra:"none" },
   { id:"hime",          name:"Hime Poni Rata", volume:.4,  fringe:"lurus",        fringeLen:.3,  sideLock:1.45,backLen:2.05,spikes:0,  curl:0,  extra:"none" },
@@ -131,7 +131,8 @@ export function buildHairStyle(head: THREE.Group, style: HairStyle) {
     B(h, 1.42, Math.max(0.3, s.backLen), 0.3, c, 0, 1.28 - s.backLen / 2, -0.54, 0, 0, 0, 0.14);
     for (const sd of [1, -1]) B(h, 0.15, 0.55, 0.74, c, sd * 0.69, 1.02, -0.2);
     // tekstur atas: balok miring acak deterministik (messy)
-    if (s.extra !== "buzz") for (let i = 0; i < 8; i++) {
+    // sanggul: atas licin rapi, tanpa tekstur messy berdiri
+    if (s.extra !== "buzz" && s.extra !== "bun") for (let i = 0; i < 8; i++) {
       const x = -0.52 + i * 0.15;
       B(h, 0.2, 0.15, 0.92, i % 3 === 0 ? c2 : c, x, 1.3 + s.volume / 2 + 0.04 - Math.abs(i - 3.5) * 0.018, -0.06, 0, (i % 2 ? 0.22 : -0.14), (i % 3 - 1) * 0.1, 0.07);
     }

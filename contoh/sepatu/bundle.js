@@ -29671,7 +29671,7 @@ void main() {
     { id: "buzz", name: "Buzz Cepak", volume: 0.16, fringe: "tanpa", fringeLen: 0, sideLock: 0.15, backLen: 0.45, spikes: 0, curl: 0, extra: "buzz" },
     { id: "ponytail", name: "Ponytail", volume: 0.4, fringe: "jagged", fringeLen: 0.38, sideLock: 0.7, backLen: 0.8, spikes: 0, curl: 0, extra: "ponytail" },
     { id: "twintail", name: "Kuncir Dua", volume: 0.42, fringe: "lurus", fringeLen: 0.34, sideLock: 0.5, backLen: 0.85, spikes: 0, curl: 0, extra: "twintail" },
-    { id: "bun", name: "Cepol Atas", volume: 0.38, fringe: "jagged", fringeLen: 0.36, sideLock: 0.55, backLen: 0.8, spikes: 0, curl: 0, extra: "bun" },
+    { id: "bun", name: "Cepol Atas", volume: 0.34, fringe: "belah-samping", fringeLen: 0.4, sideLock: 0.35, backLen: 0.7, spikes: 0, curl: 0, extra: "bun" },
     { id: "pixie", name: "Pixie", volume: 0.34, fringe: "sapu", fringeLen: 0.36, sideLock: 0.45, backLen: 0.55, spikes: 4, curl: 0, extra: "none" },
     { id: "wolf", name: "Wolf Cut", volume: 0.46, fringe: "jagged", fringeLen: 0.44, sideLock: 1.05, backLen: 1.3, spikes: 6, curl: 0.3, extra: "none" },
     { id: "hime", name: "Hime Poni Rata", volume: 0.4, fringe: "lurus", fringeLen: 0.3, sideLock: 1.45, backLen: 2.05, spikes: 0, curl: 0, extra: "none" },
@@ -29737,7 +29737,7 @@ void main() {
       B(h, 1.44, s.volume, 1.22, c, 0, 1.3, -0.04, 0, 0, 0, 0.18);
       B(h, 1.42, Math.max(0.3, s.backLen), 0.3, c, 0, 1.28 - s.backLen / 2, -0.54, 0, 0, 0, 0.14);
       for (const sd of [1, -1]) B(h, 0.15, 0.55, 0.74, c, sd * 0.69, 1.02, -0.2);
-      if (s.extra !== "buzz") for (let i = 0; i < 8; i++) {
+      if (s.extra !== "buzz" && s.extra !== "bun") for (let i = 0; i < 8; i++) {
         const x = -0.52 + i * 0.15;
         B(h, 0.2, 0.15, 0.92, i % 3 === 0 ? c2 : c, x, 1.3 + s.volume / 2 + 0.04 - Math.abs(i - 3.5) * 0.018, -0.06, 0, i % 2 ? 0.22 : -0.14, (i % 3 - 1) * 0.1, 0.07);
       }
@@ -30774,7 +30774,7 @@ void main() {
   }
   var fajar = actor("ours", "H003", "B432", 0.97);
   var tiara = actor("girl", "H112", "B433", 0.95);
-  var ratih = actor("girl", "H034", "B253", 1.02);
+  var ratih = actor("girl", "H033", "B253", 1.02);
   var shoe = new Group();
   {
     const sole = box(0.52, 0.14, 1.15, "#ffffff");

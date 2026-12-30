@@ -30687,7 +30687,7 @@ void main() {
       const rf = put3(scene, box(14.6, 0.45, 10, "#b3262e"), -18 + sd * 6.2, 13.6, -13);
       rf.rotation.z = -sd * 0.3;
     }
-    put3(scene, signBoard("RUMAH ZAHRA", 11, "#a83a30"), -18, 9.2, -8.9);
+    put3(scene, signBoard("RUANG TAMU", 11, "#a83a30"), -18, 9.2, -8.9);
     for (const wx of [-26.5, -22.5, -13.5, -9.5]) for (const wy of [4.2, 7.4]) {
       put3(scene, box(2.6, 2.8, 0.18, "#bfe3f2"), wx, wy, -8.92);
       put3(scene, box(2.9, 0.24, 0.2, "#6b4a33"), wx, wy + 1.5, -8.9);
@@ -31015,8 +31015,8 @@ void main() {
     allActors.push(a);
     return a;
   }
-  var nadia = actor("girl", "H051", "B175", 0.95);
-  var rizki = actor("ours", "H039", "B095", 0.97);
+  var nadia = actor("girl", "H051", "B188", 0.95);
+  var rizki = actor("ours", "H039", "B108", 0.97);
   var lastri = actor("girl", "H013", "B290", 1);
   var letter = new Group();
   var flames = [];
@@ -31218,7 +31218,7 @@ void main() {
     applyTable(t);
     letter.visible = false;
     const burn = seg(t, 0.15, STARTS[5]);
-    letter.visible = t < STARTS[5] + 0.2;
+    letter.visible = false;
     if (letter.visible) {
       const flick = 0.86 + Math.sin(t * 11.3) * 0.09 + Math.sin(t * 23.7) * 0.07 + Math.sin(t * 5.1) * 0.06;
       const fireScale = (1 - burn * 0.62) * flick;
@@ -31250,7 +31250,7 @@ void main() {
     lastri.holdArm = idx <= 1 ? [-1.7, 0.2, -0.9] : null;
     if (idx === 8 || idx === 9) lastri.holdArm = [-1.1, 0.25, -0.5];
     envLastri.visible = idx === 8 || idx === 9;
-    envNadia.visible = idx >= 10;
+    envNadia.visible = false;
     const sweep = t * 0.45 % 1;
     codeBar.position.y = 1.08 - sweep * 0.85;
     codeBar.material.opacity = idx === 6 ? 0.55 : 0.3;
@@ -31604,9 +31604,9 @@ void main() {
     const CIN = [
       // HOOK detik pertama: close-up surat terbakar di tangan Nadia, api hidup,
       // lalu wajah Nadia, pull-back wide halaman rumah tiga tokoh
-      [0, [-16.1, 3.05, 4.7], [-16.85, 2.75, 0.9]],
-      [1.3, [-16.35, 3.2, 3.9], [-16.85, 2.85, 0.9]],
-      [2.7, [-15.6, 3.5, 6.4], [-17.2, 2.7, 0.5]],
+      [0, [-17.2, 3.6, 10.5], [-17.2, 2, 1.2]],
+      [1.3, [-15.8, 3.8, 9], [-17, 2.2, 1.2]],
+      [2.7, [-17.2, 4.2, 11.5], [-17.2, 2, 0.5]],
       [4.3, [-17, 6.8, 13.5], [-17.5, 2, -2.5]],
       [S[1], [-17.2, 3.25, 6.2], [-17.2, 2.05, 0.5]],
       // Nadia menuduh

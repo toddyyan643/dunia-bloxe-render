@@ -949,7 +949,7 @@ const maskSprite = document.createElement("canvas"); maskSprite.width = 512; mas
   g.fillStyle = grad; g.fillRect(0, 0, W, 196); g.restore();
   text("TEROMPET TAHUN BARU INI", W / 2, 44, 32, "#ffd21f", "#c1121f", 10);
   text("BUNYI SENDIRI TEPAT JAM 12!", W / 2, 94, 30, "#ffd21f", "#c1121f", 10);
-  text("DUNIA BLOXE", W / 2, 144, 26, "#ffffff", "#111", 6);
+  text("BLOX BOXE", W / 2, 144, 26, "#ffffff", "#111", 6); // watermark khusus episode ini (user 2026-12-31); standar berikutnya tetap DUNIA BLOXE
   if (big) text(big, 322, 240, big.length > 19 ? 34 : big.length > 13 ? 44 : 58, "#ffffff", "#b3121b", 12);
   const idx = STARTS.findIndex((s, i) => t >= s && t < s + DURS[i] + 0.35);
   if (idx >= 0) {

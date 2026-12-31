@@ -32912,7 +32912,7 @@ void main() {
   function applyProps(t, idx) {
     const lowered = seg(t, STARTS[8], STARTS[8] + 1.2);
     umbrella.rotation.set(-0.1 - lowered * 0.18, 0, Math.PI + 0.52 - lowered * 0.22 + Math.sin(t * 1.7) * 0.03);
-    umbrella.position.y = moving(t) ? 0.85 : -0.05;
+    umbrella.position.y = moving(t) ? 1.45 : -0.05;
     const closeF = seg(t, STARTS[8] + 0.2, STARTS[8] + 1.6);
     umbrella.scale.set(0.92 * (1 - closeF * 0.68), 0.92, 0.92 * (1 - closeF * 0.68));
     umbrellaHole.visible = t >= STRIKE1;
@@ -33159,7 +33159,8 @@ void main() {
     while (i < SETS.length - 1 && t >= SETS[i + 1].t) i++;
     if (i === 0) return SETS[0].pos[k];
     const a = SETS[i - 1].pos[k], b = SETS[i].pos[k];
-    const kk = seg(t, SETS[i].t, SETS[i].t + WALK_DUR);
+    const delay = k === "bimo" ? 0 : k === "tania" ? 0.55 : 1.1;
+    const kk = seg(t, SETS[i].t + delay, SETS[i].t + delay + WALK_DUR - 0.6);
     if (kk >= 1) return b;
     const off = k === "bimo" ? 0 : k === "pakrt" ? 3.6 : -3.6;
     const via = [(a[0] + b[0]) / 2 + off * 0.75, 3.6 + Math.abs(off) * 0.45];
@@ -33244,9 +33245,9 @@ void main() {
     wet.update(t);
     const S = STARTS;
     const CIN = [
-      [0, [-18, 3.9, 7.6], [-18, 3.35, 1]],
+      [0, [-18, 4.1, 8.8], [-18, 3.6, 1]],
       // HOOK close-up emosi + payung
-      [1.6, [-17.3, 4, 7.6], [-18, 3.25, 1]],
+      [1.6, [-17.3, 4.2, 8.8], [-18, 3.5, 1]],
       [3.4, [-18, 4.8, 12.4], [-18.2, 2.2, 0.2]],
       // pull-back wide jalan hujan
       [S[1], [-18, 3.5, 7], [-18, 2.2, 1]],

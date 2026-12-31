@@ -30811,15 +30811,15 @@ void main() {
     ];
     tut.forEach(([num, txt, bg], i) => {
       const bx = hx - 4 + i * 4;
-      put3(scene, box(0.2, 3.6, 0.2, "#6b4a33"), bx, 1.8, -5.6);
+      put3(scene, box(0.2, 4, 0.2, "#6b4a33"), bx, 2, -4);
       sign(3.7, 1.7, [
         { text: num, size: 110, color: bg, y: 0.3 },
         { text: txt, size: txt.length > 14 ? 42 : 52, color: "#222222", y: 0.74 }
-      ], "#ffffff", scene, bx, 5, -5.6);
+      ], "#ffffff", scene, bx, 5.35, -4);
     });
     sign(7.6, 1.7, [
       { text: "GETARAN KUAT = BUNYI KERAS!", size: 52, color: "#b3262e", y: 0.5 }
-    ], "#fff7d6", scene, hx, 7.7, -5.6);
+    ], "#fff7d6", scene, hx, 7.9, -4);
     lampionString(hx - 8, hx + 8, 8.2, -4.6);
     potFlowers(hx - 7.6, -1.2);
     potFlowers(hx + 7.6, -1.2);
@@ -30828,7 +30828,6 @@ void main() {
     const hx = 14;
     flatBox(19, 0.06, 13, "#a8d89a", hx, 0.03, -0.6);
     flatBox(7, 0.07, 10, "#e9e4d8", hx, 0.04, 0.4);
-    building(hx - 11.5, -9.5, 9, 10, "#f7fafc", "#1e9e5a");
     building(hx + 11.5, -9.5, 9, 11, "#fdf3f3", "#b3262e");
     put3(scene, box(15, 10, 0.4, "#fbfcfd"), hx, 5, -8.6);
     for (const sd of [-1, 1]) {
@@ -30850,7 +30849,7 @@ void main() {
     potFlowers(hx - 3.4, -3.2);
     lampionString(hx - 8, hx + 8, 7.4, -3.4);
     balons.push(balon(hx - 5.8, 4.4, 2.2, "#e5488c"), balon(hx + 6.2, 4.6, 2, "#1e9e5a"));
-    put3(scene, tree(1.25), hx - 7.6, 0, -4.4);
+    put3(scene, tree(1.25), hx - 6.6, 0, -5.2);
   }
   {
     const hx = 29;
@@ -30960,9 +30959,9 @@ void main() {
     allActors.push(a);
     return a;
   }
-  var gilang = actor("ours", "H005", "B034", 0.97);
+  var gilang = actor("ours", "H005", "B032", 0.97);
   var rani = actor("girl", "H051", "B239", 0.94);
-  var busari = actor("girl", "H013", "B304", 1);
+  var busari = actor("girl", "H006", "B299", 1);
   gilang.holdArm = "R";
   var trumpet = new Group();
   trumpet.scale.setScalar(0.7);
@@ -31017,7 +31016,7 @@ void main() {
     trumpet.add(bellRim);
     const bellInner = new Mesh(
       new CircleGeometry(0.72, 24),
-      new MeshBasicMaterial({ color: "#7a1f1f", side: DoubleSide })
+      new MeshBasicMaterial({ color: "#a83a30", side: DoubleSide })
     );
     bellInner.position.z = 2.78;
     trumpet.add(bellInner);
@@ -31028,8 +31027,8 @@ void main() {
     const tableA = [-17.2, 1.88, 2.3];
     const tableB = [-0.2, 1.88, 2.3];
     const [gx, gz] = setPos(t, "gilang");
-    const mouth = [gx + 0.1, 3.3, gz + 0.72];
-    const raised = [gx + 1.35, 4.35, gz + 0.55];
+    const mouth = [gx + 0.52, 3.22, gz + 0.62];
+    const raised = [gx + 1.75, 4.55, gz + 0.55];
     const mixK = (a, b, u2) => [lerp2(a[0], b[0], u2), lerp2(a[1], b[1], u2) + Math.sin(u2 * Math.PI) * 0.7, lerp2(a[2], b[2], u2)];
     if (t < S[7]) return { pos: tableA, ry: -0.55, rx: -0.1 };
     if (t < S[9]) {
@@ -31038,10 +31037,10 @@ void main() {
     }
     if (t < S[11]) {
       const u2 = seg(t, S[9] + 0.2, S[9] + 2.2);
-      return { pos: mixK(tableB, mouth, u2), ry: lerp2(-0.55, -0.12, u2), rx: lerp2(-0.1, -0.16, u2) };
+      return { pos: mixK(tableB, mouth, u2), ry: lerp2(-0.55, -0.38, u2), rx: lerp2(-0.1, -0.16, u2) };
     }
     const u = seg(t, S[11] + 0.3, S[11] + 2.4);
-    return { pos: mixK(mouth, raised, u), ry: lerp2(-0.12, -0.95, u), rx: lerp2(-0.16, -0.3, u) };
+    return { pos: mixK(mouth, raised, u), ry: lerp2(-0.38, -1.15, u), rx: lerp2(-0.16, -0.3, u) };
   }
   var cat = new Group();
   scene.add(cat);
@@ -31139,10 +31138,10 @@ void main() {
     }
     if (t < S[11]) {
       const u2 = seg(t, S[9] + 0.5, S[9] + 3.5);
-      return { pos: mixK(tableB, yard, u2), ry: lerp2(-0.8, -0.35, u2) };
+      return { pos: mixK(tableB, yard, u2), ry: lerp2(-0.8, 0.25, u2) };
     }
     const u = seg(t, S[11] + 0.6, S[11] + 3.6);
-    return { pos: mixK(yard, street, u), ry: -0.35 };
+    return { pos: mixK(yard, street, u), ry: 0.25 };
   }
   var rings = [];
   for (let i = 0; i < 28; i++) {

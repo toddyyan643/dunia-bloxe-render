@@ -16,9 +16,9 @@ import { sign as kitSign } from "../../modul/ekspresi-hujan/kit";
  * gelombang suara VISUAL: balon tiup tertekan kaki kucing,
  * udara terdorong keluar, cincin/partikel gelombang merambat
  * lewat udara masuk ke telinga, getaran kuat = bunyi keras.
- * Tokoh BARU: Gilang H005 Quiff Hitam B034 Hoodie Toska motif batik,
+ * Tokoh BARU: Gilang H005 Quiff Hitam B032 Hoodie Toska motif kotak,
  * Rani H051 Ponytail Tembaga B239 Sweater Vest Pink bintang,
- * Bu Sari H013 Cepol Hitam B304 Gamis Ungu motif batik.
+ * Bu Sari H006 Bob Hitam B299 Gamis Kuning motif batik.
  * Kucing oranye aktor latar. Latar putih terang berpindah:
  * teras rumah -> ruang tamu -> halaman -> jalan kampung.
  * Motion lentur livingMotion()+blendPoseOvershoot().
@@ -264,15 +264,15 @@ const clockRoom = makeClock(0.95); clockRoom.group.position.set(5.6, 6.4, -7.85)
   ];
   tut.forEach(([num, txt, bg], i) => {
     const bx = hx - 4.0 + i * 4.0;
-    put(scene, box(0.2, 3.6, 0.2, "#6b4a33"), bx, 1.8, -5.6);
+    put(scene, box(0.2, 4.0, 0.2, "#6b4a33"), bx, 2.0, -4.0);
     kitSign(3.7, 1.7, [
       { text: num, size: 110, color: bg, y: 0.3 },
       { text: txt, size: txt.length > 14 ? 42 : 52, color: "#222222", y: 0.74 },
-    ], "#ffffff", scene, bx, 5.0, -5.6);
+    ], "#ffffff", scene, bx, 5.35, -4.0);
   });
   kitSign(7.6, 1.7, [
     { text: "GETARAN KUAT = BUNYI KERAS!", size: 52, color: "#b3262e", y: 0.5 },
-  ], "#fff7d6", scene, hx, 7.7, -5.6);
+  ], "#fff7d6", scene, hx, 7.9, -4.0);
   lampionString(hx - 8, hx + 8, 8.2, -4.6);
   potFlowers(hx - 7.6, -1.2); potFlowers(hx + 7.6, -1.2);
 }
@@ -281,8 +281,7 @@ const clockRoom = makeClock(0.95); clockRoom.group.position.set(5.6, 6.4, -7.85)
   const hx = 14;
   flatBox(19, 0.06, 13, "#a8d89a", hx, 0.03, -0.6);
   flatBox(7, 0.07, 10, "#e9e4d8", hx, 0.04, 0.4);
-  building(hx - 11.5, -9.5, 9, 10, "#f7fafc", "#1e9e5a");
-  building(hx + 11.5, -9.5, 9, 11, "#fdf3f3", "#b3262e");
+    building(hx + 11.5, -9.5, 9, 11, "#fdf3f3", "#b3262e");
   put(scene, box(15, 10, 0.4, "#fbfcfd"), hx, 5, -8.6);
   for (const sd of [-1, 1]) { const rf = put(scene, box(9, 0.45, 10, "#2563d8"), hx + sd * 3.7, 11.2, -10.6); rf.rotation.z = -sd * 0.32; }
   put(scene, signBoard("HALAMAN RUMAH", 7.5, "#1e9e5a"), hx, 8.6, -8.3);
@@ -297,7 +296,7 @@ const clockRoom = makeClock(0.95); clockRoom.group.position.set(5.6, 6.4, -7.85)
   potFlowers(hx - 6.8, 2.4); potFlowers(hx + 6.8, 2.4); potFlowers(hx - 3.4, -3.2);
   lampionString(hx - 8, hx + 8, 7.4, -3.4);
   balons.push(balon(hx - 5.8, 4.4, 2.2, "#e5488c"), balon(hx + 6.2, 4.6, 2.0, "#1e9e5a"));
-  put(scene, tree(1.25), hx - 7.6, 0, -4.4);
+  put(scene, tree(1.25), hx - 6.6, 0, -5.2);
 }
 // ---------- latar 4: jalan kampung (x=29) tahun baru ----------
 {
@@ -379,9 +378,9 @@ function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string, scal
   };
   allActors.push(a); return a;
 }
-const gilang = actor("ours", "H005", "B034", 0.97);
+const gilang = actor("ours", "H005", "B032", 0.97);
 const rani = actor("girl", "H051", "B239", 0.94);
-const busari = actor("girl", "H013", "B304", 1.0);
+const busari = actor("girl", "H006", "B299", 1.0);
 gilang.holdArm = "R";
 
 // ---------- terompet kertas + balon tiup (bulb) ----------
@@ -414,7 +413,7 @@ let bulb: THREE.Mesh;
   const bellRim = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.06, 10, 28), mat("#e8362f", 0.4));
   bellRim.position.z = 2.82; trumpet.add(bellRim);
   const bellInner = new THREE.Mesh(new THREE.CircleGeometry(0.72, 24),
-    new THREE.MeshBasicMaterial({ color: "#7a1f1f", side: THREE.DoubleSide }));
+    new THREE.MeshBasicMaterial({ color: "#a83a30", side: THREE.DoubleSide }));
   bellInner.position.z = 2.78; trumpet.add(bellInner);
 }
 const bellWorld = new THREE.Vector3();
@@ -424,15 +423,15 @@ function trumpetKey(t: number): { pos: [number, number, number]; ry: number; rx:
   const tableA: [number, number, number] = [-17.2, 1.88, 2.3];
   const tableB: [number, number, number] = [-0.2, 1.88, 2.3];
   const [gx, gz] = setPos(t, "gilang");
-  const mouth: [number, number, number] = [gx + 0.1, 3.3, gz + 0.72];
-  const raised: [number, number, number] = [gx + 1.35, 4.35, gz + 0.55];
+  const mouth: [number, number, number] = [gx + 0.52, 3.22, gz + 0.62];
+  const raised: [number, number, number] = [gx + 1.75, 4.55, gz + 0.55];
   const mixK = (a: [number, number, number], b: [number, number, number], u: number): [number, number, number] =>
     [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.sin(u * Math.PI) * 0.7, lerp(a[2], b[2], u)];
   if (t < S[7]) return { pos: tableA, ry: -0.55, rx: -0.1 };
   if (t < S[9]) { const u = seg(t, S[7] + 0.4, S[7] + 3.4); return { pos: mixK(tableA, tableB, u), ry: -0.55, rx: -0.1 }; }
-  if (t < S[11]) { const u = seg(t, S[9] + 0.2, S[9] + 2.2); return { pos: mixK(tableB, mouth, u), ry: lerp(-0.55, -0.12, u), rx: lerp(-0.1, -0.16, u) }; }
+  if (t < S[11]) { const u = seg(t, S[9] + 0.2, S[9] + 2.2); return { pos: mixK(tableB, mouth, u), ry: lerp(-0.55, -0.38, u), rx: lerp(-0.1, -0.16, u) }; }
   const u = seg(t, S[11] + 0.3, S[11] + 2.4);
-  return { pos: mixK(mouth, raised, u), ry: lerp(-0.12, -0.95, u), rx: lerp(-0.16, -0.3, u) };
+  return { pos: mixK(mouth, raised, u), ry: lerp(-0.38, -1.15, u), rx: lerp(-0.16, -0.3, u) };
 }
 
 // ---------- kucing oranye ----------
@@ -496,9 +495,9 @@ function catKey(t: number): { pos: [number, number, number]; ry: number } {
     [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.abs(Math.sin(u * Math.PI * 5)) * 0.35, lerp(a[2], b[2], u)];
   if (t < S[7]) return { pos: tableA, ry: -0.8 };
   if (t < S[9]) { const u = seg(t, S[7] + 0.7, S[7] + 3.6); return { pos: mixK(tableA, tableB, u), ry: -0.8 }; }
-  if (t < S[11]) { const u = seg(t, S[9] + 0.5, S[9] + 3.5); return { pos: mixK(tableB, yard, u), ry: lerp(-0.8, -0.35, u) }; }
+  if (t < S[11]) { const u = seg(t, S[9] + 0.5, S[9] + 3.5); return { pos: mixK(tableB, yard, u), ry: lerp(-0.8, 0.25, u) }; }
   const u = seg(t, S[11] + 0.6, S[11] + 3.6);
-  return { pos: mixK(yard, street, u), ry: -0.35 };
+  return { pos: mixK(yard, street, u), ry: 0.25 };
 }
 
 // ---------- gelombang suara: cincin + partikel ke telinga ----------

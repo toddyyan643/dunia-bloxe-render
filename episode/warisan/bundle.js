@@ -32920,13 +32920,14 @@ void main() {
   var polisi = actor("ours", "H010", "B436", 1);
   {
     const cap = new Group();
-    const crown = new Mesh(new CylinderGeometry(0.62, 0.68, 0.42, 16), mat("#1d3a6e", 0.6));
+    const crown = new Mesh(new CylinderGeometry(0.52, 0.58, 0.34, 16), mat("#1d3a6e", 0.6));
     put3(cap, crown, 0, 0.2, 0);
-    put3(cap, box(0.95, 0.09, 0.55, "#17161a"), 0, 0.02, 0.62);
+    put3(cap, box(0.78, 0.07, 0.4, "#17161a"), 0, 0, 0.55);
     const badge = new Mesh(new CylinderGeometry(0.14, 0.14, 0.06, 12), mat("#ffd21f", 0.35));
     badge.rotation.x = Math.PI / 2;
     put3(cap, badge, 0, 0.24, 0.66);
-    cap.position.set(0, 1.42, 0.02);
+    cap.position.set(0, 1.5, 0.02);
+    cap.scale.setScalar(0.9);
     polisi.c.head.add(cap);
   }
   function suratTexture() {
@@ -33170,7 +33171,7 @@ void main() {
   var tearPose = P({ armL: [-1.55, 0.16, -0.25], armR: [-1.55, 0.16, -0.25], torso: [0.14, 0, 0], head: [0.08, 0, 0] });
   var holdPose = P({ armL: [-1.35, 0.22, -0.35], armR: [-1.35, 0.22, -0.35], torso: [0.08, 0, 0] });
   var phonePose = P({ armR: [-1.25, 0.1, -0.45], armL: [0.2, 0.3, -0.5], torso: [0.1, -0.1, 0] });
-  var grabPose = P({ armR: [-1.45, 0.05, -0.15], armL: [-0.5, 0.3, -0.7], torso: [0.16, -0.2, 0] });
+  var grabPose = P({ armL: [-1.5, 0.1, -0.2], armR: [-0.6, 0.35, -0.8], torso: [0.14, 0.18, 0] });
   var caughtPose = P({ armL: [-0.4, 0.4, -1.9], armR: [-0.9, 0.3, -0.4], torso: [0.18, 0.15, 0], head: [0.22, 0, 0.1] });
   var out = document.createElement("canvas");
   out.width = W;
@@ -33256,7 +33257,7 @@ void main() {
   }
   function polisiPos(t) {
     const lunge = springStep(Math.max(0, t - (STARTS[13] + 0.55)) * 1.8, 3.2, 0.5);
-    return [lerp2(33.9, 32.75, clamp4(lunge)), 3.3];
+    return [lerp2(34.1, 33.15, clamp4(lunge)), 3.3];
   }
   function update(t) {
     const idx = Math.max(0, STARTS.findIndex((s, i) => t >= s && (i === STARTS.length - 1 || t < STARTS[i + 1])));
@@ -33276,7 +33277,7 @@ void main() {
       const running = k === "paman" && t >= STARTS[11] + 2.6 && !caught;
       let ry = walk && k !== "polisi" || running ? faceTo(x, z, x + ((k === "paman" ? pamanPos(t + 0.15)[0] : setPos(t + 0.15, k)[0]) - x), z + 0.4) : ryFace * (k === speaker ? 0.22 : 0.45);
       if (k === "dimas" && t < STARTS[1]) ry = 0.08;
-      if (k === "polisi") ry = caught ? -0.5 : -0.25;
+      if (k === "polisi") ry = caught ? -0.18 : -0.12;
       if (k === "paman" && caught) ry = 0.35;
       let pose = explainPose;
       if (k === speaker) pose = pointPose;
@@ -33370,7 +33371,7 @@ void main() {
     const closeOf = (k, tt, lineIdx = idx) => {
       const [ax, az] = setPos(tt, k);
       if (k === "dimas" && lineIdx === 6) return [[ax - 0.3, 3, az + 6.4], [ax - 0.1, 1.85, az + 0.7]];
-      if (FACE_IDX.includes(lineIdx)) return [[ax, 3.55, az + 3.2], [ax, 3.05, az]];
+      if (FACE_IDX.includes(lineIdx)) return [[ax, 3.55, az + 4.1], [ax, 3, az]];
       return [[ax, 3.25, az + 5.7], [ax, 2.05, az]];
     };
     let camP = cp, camL = cl;
@@ -33412,8 +33413,8 @@ void main() {
       if (idx === 13 || idx === 14) {
         const f = seg(t, S[13] + 0.15, S[13] + 0.9) * (1 - seg(t, S[15] - 0.8, S[15] - 0.1));
         if (f > 0) {
-          camP = [lerp2(camP[0], 32.2, f), lerp2(camP[1], 3.3, f), lerp2(camP[2], 9.6, f)];
-          camL = [lerp2(camL[0], 32.2, f), lerp2(camL[1], 2.1, f), lerp2(camL[2], 3.3, f)];
+          camP = [lerp2(camP[0], 32.4, f), lerp2(camP[1], 3.3, f), lerp2(camP[2], 10.2, f)];
+          camL = [lerp2(camL[0], 32.4, f), lerp2(camL[1], 2.1, f), lerp2(camL[2], 3.3, f)];
         }
       }
     } else if (moving(t)) {

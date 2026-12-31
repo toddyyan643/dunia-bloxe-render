@@ -361,12 +361,12 @@ const paman = actor("ours", "H060", "B025", 0.99);
 const polisi = actor("ours", "H010", "B436", 1.0);
 { // topi polisi + lencana (seragam polos)
   const cap = new THREE.Group();
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.42, 16), mat("#1d3a6e", 0.6));
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.58, 0.34, 16), mat("#1d3a6e", 0.6));
   put(cap, crown, 0, 0.2, 0);
-  put(cap, box(0.95, 0.09, 0.55, "#17161a"), 0, 0.02, 0.62);
+  put(cap, box(0.78, 0.07, 0.4, "#17161a"), 0, 0.0, 0.55);
   const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 12), mat("#ffd21f", 0.35));
   badge.rotation.x = Math.PI / 2; put(cap, badge, 0, 0.24, 0.66);
-  cap.position.set(0, 1.42, 0.02); polisi.c.head.add(cap);
+  cap.position.set(0, 1.5, 0.02); cap.scale.setScalar(0.9); polisi.c.head.add(cap);
 }
 
 // ---------- properti dipegang: surat robek dua, HP, surat paman ----------
@@ -532,7 +532,7 @@ const heartPose = P({ armL: [-0.85, 0.45, -1.5], armR: [-0.85, 0.45, -1.5], tors
 const tearPose = P({ armL: [-1.55, 0.16, -0.25], armR: [-1.55, 0.16, -0.25], torso: [0.14, 0, 0], head: [0.08, 0, 0] }); // dua tangan merobek
 const holdPose = P({ armL: [-1.35, 0.22, -0.35], armR: [-1.35, 0.22, -0.35], torso: [0.08, 0, 0] }); // memegang dua belahan bukti
 const phonePose = P({ armR: [-1.25, 0.1, -0.45], armL: [0.2, 0.3, -0.5], torso: [0.1, -0.1, 0] }); // menunjukkan HP rekaman
-const grabPose = P({ armR: [-1.45, 0.05, -0.15], armL: [-0.5, 0.3, -0.7], torso: [0.16, -0.2, 0] }); // polisi menahan paman
+const grabPose = P({ armL: [-1.5, 0.1, -0.2], armR: [-0.6, 0.35, -0.8], torso: [0.14, 0.18, 0] }); // polisi menahan paman
 const caughtPose = P({ armL: [-0.4, 0.4, -1.9], armR: [-0.9, 0.3, -0.4], torso: [0.18, 0.15, 0], head: [0.22, 0, 0.1] }); // paman tertangkap menunduk
 
 // ---------- overlay ----------
@@ -600,7 +600,7 @@ function pamanPos(t: number): [number, number] {
 }
 function polisiPos(t: number): [number, number] {
   const lunge = springStep(Math.max(0, t - (STARTS[13] + 0.55)) * 1.8, 3.2, 0.5);
-  return [lerp(33.9, 32.75, clamp(lunge)), 3.3];
+  return [lerp(34.1, 33.15, clamp(lunge)), 3.3];
 }
 
 function update(t: number) {
@@ -623,7 +623,7 @@ function update(t: number) {
       ? faceTo(x, z, x + ((k === "paman" ? pamanPos(t + 0.15)[0] : setPos(t + 0.15, k)[0]) - x), z + 0.4)
       : ryFace * (k === speaker ? 0.22 : 0.45);
     if (k === "dimas" && t < STARTS[1]) ry = 0.08;      // hook dari depan, surat ke kamera
-    if (k === "polisi") ry = caught ? -0.5 : -0.25;     // menghadap paman + kamera
+    if (k === "polisi") ry = caught ? -0.18 : -0.12;     // menghadap paman + kamera
     if (k === "paman" && caught) ry = 0.35;
     let pose = explainPose;
     if (k === speaker) pose = pointPose;
@@ -705,7 +705,7 @@ function update(t: number) {
   const closeOf = (k: string, tt: number, lineIdx = idx): [[number, number, number], [number, number, number]] => {
     const [ax, az] = setPos(tt, k);
     if (k === "dimas" && lineIdx === 6) return [[ax - 0.3, 3.0, az + 6.4], [ax - 0.1, 1.85, az + 0.7]];
-    if (FACE_IDX.includes(lineIdx)) return [[ax, 3.55, az + 3.2], [ax, 3.05, az]];
+    if (FACE_IDX.includes(lineIdx)) return [[ax, 3.55, az + 4.1], [ax, 3.0, az]];
     return [[ax, 3.25, az + 5.7], [ax, 2.05, az]];
   };
   let camP: [number, number, number] = cp, camL: [number, number, number] = cl;
@@ -743,8 +743,8 @@ function update(t: number) {
     if (idx === 13 || idx === 14) { // INSERT penangkapan: polisi menahan paman
       const f = seg(t, S[13] + 0.15, S[13] + 0.9) * (1 - seg(t, S[15] - 0.8, S[15] - 0.1));
       if (f > 0) {
-        camP = [lerp(camP[0], 32.2, f), lerp(camP[1], 3.3, f), lerp(camP[2], 9.6, f)];
-        camL = [lerp(camL[0], 32.2, f), lerp(camL[1], 2.1, f), lerp(camL[2], 3.3, f)];
+        camP = [lerp(camP[0], 32.4, f), lerp(camP[1], 3.3, f), lerp(camP[2], 10.2, f)];
+        camL = [lerp(camL[0], 32.4, f), lerp(camL[1], 2.1, f), lerp(camL[2], 3.3, f)];
       }
     }
   } else if (moving(t)) {

@@ -359,7 +359,7 @@ function makeBolt(points: [number, number, number][], branches: [number, number,
 }
 // sambaran hook: dari langit ke ujung payung Bimo (-17.55, 5.75, 1.15)
 const bolt1 = makeBolt(
-  [[-19.5, 17, 0.4], [-18.3, 13.5, 0.9], [-19.1, 10.5, 0.6], [-18.2, 8.4, 1.0], [-18.85, 6.2, 1.15]],
+  [[-21.0, 14.5, 0.4], [-19.6, 11.8, 0.9], [-20.3, 9.6, 0.6], [-19.2, 7.8, 1.0], [-18.85, 6.2, 1.15]],
   [[[-18.3, 13.5, 0.9], [-16.6, 11.8, 1.2], [-16.9, 10.2, 1.0]],
    [[-19.1, 10.5, 0.6], [-20.6, 9.0, 0.9], [-20.2, 7.6, 0.7]]]);
 // sambaran adegan awan: dari dasar awan turun bercabang ke payung
@@ -528,6 +528,7 @@ function applyProps(t: number, idx: number) {
   // payung: terangkat saat menyanyi/hujan, diturunkan miring di teras/pos
   const lowered = seg(t, STARTS[8], STARTS[8] + 1.2);
   umbrella.rotation.set(-0.1 - lowered * 0.18, 0, Math.PI + 0.52 - lowered * 0.22 + Math.sin(t * 1.7) * 0.03);
+  umbrella.position.y = moving(t) ? 0.85 : -0.05;
   const closeF = seg(t, STARTS[8] + 0.2, STARTS[8] + 1.6);
   umbrella.scale.set(0.92 * (1 - closeF * 0.68), 0.92, 0.92 * (1 - closeF * 0.68));
   umbrellaHole.visible = t >= STRIKE1;
@@ -724,8 +725,8 @@ function setPos(t: number, k: string): [number, number] {
   const a = SETS[i - 1].pos[k], b = SETS[i].pos[k];
   const kk = seg(t, SETS[i].t, SETS[i].t + WALK_DUR);
   if (kk >= 1) return b;
-  const off = k === "bimo" ? 0 : k === "pakrt" ? 2.4 : -2.4;
-  const via: [number, number] = [(a[0] + b[0]) / 2 + off * 0.4, 3.9 + Math.abs(off) * 0.25];
+  const off = k === "bimo" ? 0 : k === "pakrt" ? 3.6 : -3.6;
+  const via: [number, number] = [(a[0] + b[0]) / 2 + off * 0.75, 3.6 + Math.abs(off) * 0.45];
   if (kk < 0.5) { const u = seg(kk, 0, 0.5); return [lerp(a[0], via[0], u), lerp(a[1], via[1], u)]; }
   const u = seg(kk, 0.5, 1); return [lerp(via[0], b[0], u), lerp(via[1], b[1], u)];
 }

@@ -30740,10 +30740,10 @@ void main() {
     g2.add(pin);
     return { group: g2, hour, minute };
   }
-  var clockTable = makeClock(0.62);
-  clockTable.group.position.set(-19.55, 2.25, 2.35);
+  var clockTable = makeClock(0.5);
+  clockTable.group.position.set(-19.7, 2.12, 2.1);
   scene.add(clockTable.group);
-  put3(scene, box(0.14, 0.75, 0.14, "#6b4a33"), -19.55, 1.85, 2.3);
+  put3(scene, box(0.14, 0.6, 0.14, "#6b4a33"), -19.7, 1.82, 2.05);
   var clockWall = makeClock(1.05);
   clockWall.group.position.set(-18, 7.3, -7.85);
   scene.add(clockWall.group);
@@ -30810,16 +30810,16 @@ void main() {
       ["3", "SAMPAI KE TELINGA", "#1e9e5a"]
     ];
     tut.forEach(([num, txt, bg], i) => {
-      const bx = hx - 4.6 + i * 4.6;
+      const bx = hx - 4 + i * 4;
       put3(scene, box(0.2, 3.6, 0.2, "#6b4a33"), bx, 1.8, -5.6);
-      sign(4.3, 1.9, [
+      sign(3.7, 1.7, [
         { text: num, size: 110, color: bg, y: 0.3 },
         { text: txt, size: txt.length > 14 ? 42 : 52, color: "#222222", y: 0.74 }
-      ], "#ffffff", scene, bx, 4.6, -5.6);
+      ], "#ffffff", scene, bx, 5, -5.6);
     });
     sign(7.6, 1.7, [
       { text: "GETARAN KUAT = BUNYI KERAS!", size: 52, color: "#b3262e", y: 0.5 }
-    ], "#fff7d6", scene, hx, 7.3, -5.6);
+    ], "#fff7d6", scene, hx, 7.7, -5.6);
     lampionString(hx - 8, hx + 8, 8.2, -4.6);
     potFlowers(hx - 7.6, -1.2);
     potFlowers(hx + 7.6, -1.2);
@@ -30889,7 +30889,7 @@ void main() {
   var confetti = [];
   for (let i = 0; i < 90; i++) {
     const c = new Mesh(
-      new PlaneGeometry(0.22, 0.13),
+      new PlaneGeometry(0.16, 0.1),
       new MeshBasicMaterial({ color: ["#e8362f", "#ffd11f", "#2f8fe8", "#1e9e5a", "#e5488c"][i % 5], side: DoubleSide })
     );
     c.visible = false;
@@ -30960,11 +30960,12 @@ void main() {
     allActors.push(a);
     return a;
   }
-  var gilang = actor("ours", "H019", "B104", 0.97);
+  var gilang = actor("ours", "H005", "B034", 0.97);
   var rani = actor("girl", "H051", "B239", 0.94);
-  var busari = actor("girl", "H133", "B304", 1);
+  var busari = actor("girl", "H013", "B304", 1);
   gilang.holdArm = "R";
   var trumpet = new Group();
+  trumpet.scale.setScalar(0.7);
   scene.add(trumpet);
   var bulb;
   {
@@ -31024,11 +31025,11 @@ void main() {
   var bellWorld = new Vector3();
   function trumpetKey(t) {
     const S = STARTS;
-    const tableA = [-17.35, 2.02, 2.15];
-    const tableB = [-0.35, 2.02, 2.15];
+    const tableA = [-17.2, 1.88, 2.3];
+    const tableB = [-0.2, 1.88, 2.3];
     const [gx, gz] = setPos(t, "gilang");
-    const mouth = [gx + 0.15, 3.32, gz + 0.55];
-    const raised = [gx + 0.95, 4.15, gz + 0.5];
+    const mouth = [gx + 0.1, 3.3, gz + 0.72];
+    const raised = [gx + 1.35, 4.35, gz + 0.55];
     const mixK = (a, b, u2) => [lerp2(a[0], b[0], u2), lerp2(a[1], b[1], u2) + Math.sin(u2 * Math.PI) * 0.7, lerp2(a[2], b[2], u2)];
     if (t < S[7]) return { pos: tableA, ry: -0.55, rx: -0.1 };
     if (t < S[9]) {
@@ -31040,7 +31041,7 @@ void main() {
       return { pos: mixK(tableB, mouth, u2), ry: lerp2(-0.55, -0.12, u2), rx: lerp2(-0.1, -0.16, u2) };
     }
     const u = seg(t, S[11] + 0.3, S[11] + 2.4);
-    return { pos: mixK(mouth, raised, u), ry: lerp2(-0.12, -0.45, u), rx: lerp2(-0.16, -0.55, u) };
+    return { pos: mixK(mouth, raised, u), ry: lerp2(-0.12, -0.95, u), rx: lerp2(-0.16, -0.3, u) };
   }
   var cat = new Group();
   scene.add(cat);
@@ -31126,19 +31127,19 @@ void main() {
   }
   function catKey(t) {
     const S = STARTS;
-    const tableA = [-16.45, 1.58, 2.35];
-    const tableB = [0.55, 1.58, 2.35];
+    const tableA = [-16.55, 1.58, 2.15];
+    const tableB = [0.45, 1.58, 2.15];
     const yard = [16.9, 0.06, 2.6];
     const street = [31.9, 0.06, 2.7];
     const mixK = (a, b, u2) => [lerp2(a[0], b[0], u2), lerp2(a[1], b[1], u2) + Math.abs(Math.sin(u2 * Math.PI * 5)) * 0.35, lerp2(a[2], b[2], u2)];
-    if (t < S[7]) return { pos: tableA, ry: -0.5 };
+    if (t < S[7]) return { pos: tableA, ry: -0.8 };
     if (t < S[9]) {
       const u2 = seg(t, S[7] + 0.7, S[7] + 3.6);
-      return { pos: mixK(tableA, tableB, u2), ry: lerp2(-0.5, -0.5, u2) };
+      return { pos: mixK(tableA, tableB, u2), ry: -0.8 };
     }
     if (t < S[11]) {
       const u2 = seg(t, S[9] + 0.5, S[9] + 3.5);
-      return { pos: mixK(tableB, yard, u2), ry: lerp2(-0.5, -0.35, u2) };
+      return { pos: mixK(tableB, yard, u2), ry: lerp2(-0.8, -0.35, u2) };
     }
     const u = seg(t, S[11] + 0.6, S[11] + 3.6);
     return { pos: mixK(yard, street, u), ry: -0.35 };
@@ -31146,7 +31147,7 @@ void main() {
   var rings = [];
   for (let i = 0; i < 28; i++) {
     const r = new Mesh(
-      new TorusGeometry(1, 0.045, 8, 40),
+      new TorusGeometry(1, 0.028, 8, 40),
       new MeshBasicMaterial({ color: ["#2f8fe8", "#ffd11f", "#e5488c"][i % 3], transparent: true, opacity: 0, depthWrite: false })
     );
     r.visible = false;
@@ -31156,7 +31157,7 @@ void main() {
   var waveDots = [];
   for (let i = 0; i < 72; i++) {
     const d = new Mesh(
-      new SphereGeometry(0.09, 8, 6),
+      new SphereGeometry(0.06, 8, 6),
       new MeshBasicMaterial({ color: ["#2f8fe8", "#ffd11f", "#1e9e5a"][i % 3], transparent: true, opacity: 0.95 })
     );
     d.visible = false;
@@ -31202,8 +31203,8 @@ void main() {
     cat.rotation.y = ck2.ry + Math.sin(t * 0.9) * 0.08;
     cat.rotation.z = jump * 0.35;
     const onTable = t < S[9] + 0.5;
-    catPaw.rotation.x = onTable ? -0.55 - press * 0.75 : -0.15 - jump * 1.2;
-    catPaw.position.y = 0.42 - (onTable ? press * 0.22 : 0);
+    catPaw.rotation.x = onTable ? -1.2 - press * 0.45 : -0.15 - jump * 1.2;
+    catPaw.position.y = onTable ? 0.62 - press * 0.2 : 0.42;
     catTail.rotation.z = Math.sin(t * 3.1) * 0.35 + jump * 0.6;
     catTail.rotation.x = -0.25 - jump * 0.5;
     catHead.rotation.z = Math.sin(t * 1.7) * 0.09 + jump * 0.3;
@@ -31220,23 +31221,23 @@ void main() {
     rings.forEach((r, i) => {
       const cycle = 1.5 / strength;
       const age = (t * 1 + i * (cycle / 7)) % cycle / cycle;
-      const on = waveOn && i < 21;
+      const on = waveOn && i < 14;
       r.visible = on;
       if (!on) return;
-      const dist = age * 6.5 * strength;
+      const dist = age * 5 * strength;
       const dir = new Vector3(Math.sin(tk.ry) * -0.4, 0.22, 1).normalize();
       r.position.copy(bellWorld).addScaledVector(dir, dist);
-      const sc = (0.45 + age * 2.6) * strength;
+      const sc = (0.32 + age * 1.65) * strength;
       r.scale.set(sc, sc, 1);
       r.lookAt(r.position.clone().add(dir));
-      r.material.opacity = (1 - age) * 0.75;
+      r.material.opacity = (1 - age) * 0.5;
     });
     const earOf = (k) => {
       const [ax, az] = setPos(t, k);
       return [ax + (k === "rani" ? 0.72 : -0.72), 3.3, az + 0.15];
     };
     const ears = [earOf("gilang"), earOf("rani"), earOf("busari")];
-    const dotsOn = idx >= 4 && idx <= 9;
+    const dotsOn = idx >= 4 && idx <= 8;
     waveDots.forEach((d, i) => {
       d.visible = dotsOn;
       if (!dotsOn) return;
@@ -31248,7 +31249,7 @@ void main() {
         lerp2(bellWorld.y, target[1], u) + Math.sin(u * Math.PI) * 0.8 + wob,
         lerp2(bellWorld.z, target[2], u) + Math.cos(u * 18 + i) * 0.1
       );
-      const s = 0.7 + Math.sin(u * Math.PI) * (idx === 8 ? 1.1 : 0.6);
+      const s = 0.65 + Math.sin(u * Math.PI) * (idx === 8 ? 0.8 : 0.45);
       d.scale.setScalar(s);
     });
     earGlows.forEach((e, i) => {
@@ -31271,7 +31272,7 @@ void main() {
     }
     const confOn = t >= S[11] || t >= HONK1 && t < HONK1 + 2.2;
     confetti.forEach((c, i) => {
-      c.visible = confOn;
+      c.visible = confOn && i < 60;
       if (!confOn) return;
       const baseX = t >= S[11] ? 29 : -18;
       const fall = (t * 0.55 + i * 0.37) % 1;
@@ -31542,9 +31543,9 @@ void main() {
     if (idx === 9) gilang.c.setPuff(0.55);
     const S = STARTS;
     const CIN = [
-      [0, [-17.9, 2.9, 8.6], [-17.9, 2.15, 2.4]],
+      [0, [-17.8, 3.2, 10.9], [-17.7, 2.3, 2.2]],
       // HOOK close-up terompet+balon+kucing+jam 12
-      [1.7, [-17.7, 3, 8.8], [-17.9, 2.2, 2.2]],
+      [1.7, [-17.6, 3.25, 11], [-17.7, 2.3, 2.2]],
       [3.6, [-18, 4.9, 13.2], [-18.1, 2.3, 0.2]],
       // pull-back wide teras, semua kaget
       [S[1], [-18, 3.6, 7.4], [-18, 2.4, 0.6]],
@@ -31591,10 +31592,10 @@ void main() {
       if (idx === 2) twoShot("rani", "gilang", S[2] + 1.2, S[3]);
       if (idx === 10) twoShot("rani", "gilang", S[10] + 1, S[11]);
       if (idx === 3) {
-        const f = seg(t, S[3] + 0.6, S[3] + 1.3) * (1 - seg(t, S[4] - 0.8, S[4] - 0.1));
+        const f = seg(t, S[3] + 0.35, S[3] + 1.05) * (1 - seg(t, S[4] - 0.8, S[4] - 0.1));
         if (f > 0) {
-          camP = [lerp2(camP[0], -17.3, f), lerp2(camP[1], 3.1, f), lerp2(camP[2], 8.4, f)];
-          camL = [lerp2(camL[0], -17.2, f), lerp2(camL[1], 2.1, f), lerp2(camL[2], 2.3, f)];
+          camP = [lerp2(camP[0], -17, f), lerp2(camP[1], 3.2, f), lerp2(camP[2], 10.4, f)];
+          camL = [lerp2(camL[0], -16.95, f), lerp2(camL[1], 2.05, f), lerp2(camL[2], 2.3, f)];
         }
       }
       if (idx === 5 || idx === 6) {
@@ -31609,8 +31610,8 @@ void main() {
       if (idx === 8) {
         const f = seg(t, S[8] + 1.2, S[8] + 2) * (1 - seg(t, S[9] - 0.9, S[9] - 0.2));
         if (f > 0) {
-          camP = [lerp2(camP[0], -1, f), lerp2(camP[1], 5.2, f), lerp2(camP[2], 11.6, f)];
-          camL = [lerp2(camL[0], -1, f), lerp2(camL[1], 4.4, f), lerp2(camL[2], -4.6, f)];
+          camP = [lerp2(camP[0], -1, f), lerp2(camP[1], 5.6, f), lerp2(camP[2], 13.4, f)];
+          camL = [lerp2(camL[0], -1, f), lerp2(camL[1], 4.9, f), lerp2(camL[2], -4.6, f)];
         }
       }
       if (idx === 4) {

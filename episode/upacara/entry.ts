@@ -28,6 +28,9 @@ import { sign as kitSign } from "../../modul/ekspresi-hujan/kit";
  * menarik tali bendera, pemimpin barisan aba-aba hormat,
  * pembawa nampan, 2 pembawa papan BERANI, 1 murid pembully
  * mengejek lalu menebus dengan mengembalikan tas Arka.
+ * Pak Kepala = tokoh besar penengah: berlari masuk ke tengah
+ * jalan, tangan terangkat menghentikan pembully, membela
+ * Arka, pembully malu menunduk mundur, lalu ia minta maaf.
  * Lapangan -> kelas -> jalan kampung -> teras. Dialog sama.
  * ============================================================ */
 
@@ -648,7 +651,7 @@ function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string, scal
 }
 const arka = actor("ours", "H022", "B434", 0.9);
 const sinta = actor("girl", "H013", "B257", 0.97);
-const kepala = actor("ours", "H025", "B415", 1.02);
+const kepala = actor("ours", "H025", "B415", 1.08); // tokoh besar penengah, paling berwibawa
 arka.holdArm = "L"; // tangan kiri menggenggam sapu tangan ayahnya
 const tears = makeTearStreams();
 arka.c.head.add(tears.group);
@@ -754,7 +757,20 @@ function applyProps(t: number, idx: number) {
       emo = lift > 0.5 ? "happy" : "neutral";
       oz = seg(t, 56.2 + delay, 57.4 + delay) * 0.5;
     } else if (st.role === "pembully") {
-      if (t < S[11]) {
+      if (t >= S[8] && t < S[11]) {
+        // mengikuti ke jalan, dihentikan tangan penengah, malu mundur
+        if (t < 44.9) {
+          const u = seg(t, S[8], 44.9);
+          absPos = [lerp(21.2, 18.45, u), lerp(-2.1, -1.35, u)];
+          pose = stuMock; emo = "smug"; bob = Math.abs(Math.sin(t * 7.0)) * 0.07;
+        } else if (t < 46.0) {
+          absPos = [18.45, -1.35]; pose = stuShock; emo = "surprise";
+        } else {
+          const u = seg(t, 46.0, 48.2);
+          absPos = [lerp(18.45, 19.7, u), lerp(-1.35, -2.3, u)];
+          pose = stuShame; emo = "sad";
+        }
+      } else if (t < S[11]) {
         // mengejek: menunjuk smug -> tertawa -> pura-pura menangis -> malu
         ox = -seg(t, 15.1, 16.2) * 0.7 + seg(t, 28.5, 30.0) * 0.55;
         oz = seg(t, 15.1, 16.2) * 0.35;
@@ -1022,6 +1038,7 @@ const catchPose = P({ armR: [-2.15, 0.35, -0.85], armL: [-0.9, 0.3, -1.0], torso
 const returnPose = P({ armR: [-1.3, 0.3, -0.45], armL: [-0.85, 0.3, -1.1], torso: [0.16, 0.08, 0.05], head: [0.16, 0.08, 0.12] });
 const waterPose = P({ armR: [-1.15, 0.3, -0.65], armL: [-0.55, 0.3, -0.95], torso: [0.2, -0.06, 0.04], head: [0.24, 0, 0.06] });
 const wavePose = P({ armR: [-2.5, 0.45, -1.9], armL: [-0.8, 0.35, -1.2], torso: [0.02, -0.05, 0], head: [-0.05, 0, 0.08] });
+const mediatorPose = P({ armR: [-2.75, 0.35, -0.35], armL: [-1.05, 0.75, -0.55], torso: [-0.06, -0.14, 0], head: [-0.1, -0.18, 0], legL: [-0.3, 0.3], legR: [0.3, 0.12] });
 
 // ---------- overlay ----------
 const out = document.createElement("canvas"); out.width = W; out.height = H; document.body.appendChild(out);
@@ -1111,9 +1128,11 @@ function setPos(t: number, k: string): [number, number] {
       x += seg(t, 37.4, 38.4) * 0.5;
       z -= seg(t, 37.4, 38.4) * 0.3;
     } else if (i === 2) {
-      const u = seg(t, STARTS[8], 45.0);
-      x = lerp(21.5, bx, u); z = lerp(1.6, bz, u);
-      x -= seg(t, 45.0, 45.8) * 0.4;
+      const u = seg(t, STARTS[8], 44.9);
+      x = lerp(21.5, bx - 0.4, u); z = lerp(1.6, bz + 0.7, u);
+      x += seg(t, 44.9, 45.6) * 0.55;              // melangkah ke tengah, menghadang pembully
+      x -= seg(t, 46.0, 46.9) * 1.15;              // berbalik membela Arka, membungkuk minta maaf
+      z += seg(t, 46.0, 46.9) * 0.25;
     } else {
       z += seg(t, 57.7, 58.6) * 0.4;
     }
@@ -1145,7 +1164,8 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
     [39.3, 40.6, [0.2, 3.2, 7.6], [-0.1, 2.2, 3.0]],            // foto diletakkan di meja
     [40.6, 41.7, [0.6, 7.6, 4.5], [0.6, 8.7, -7.9]],            // insert jam dinding kelas
     [42.75, 44.7, [14, 4.8, 12.6], [14.5, 2.2, -1]],            // J-cut jalan: gerobak, sepeda, Kepala berlari masuk
-    [46.3, 47.4, [14, 3.5, 5.6], [14, 2.7, 0.2]],               // reaction Arka
+    [46.3, 47.4, [14, 3.5, 5.6], [14, 2.7, 0.2]],               // reaction Arka dibela penengah
+    [47.4, 48.35, [19.0, 3.4, 3.4], [19.0, 2.5, -1.9]],        // reaction pembully malu menunduk mundur
     [49.55, 50.85, [hanky.position.x, 3.2, 6.4], [hanky.position.x, hanky.position.y, hanky.position.z]], // sapu tangan terbang
     [50.85, 51.95, [11.9, 3.5, 5.6], [11.85, 2.6, 0.3]],        // Sinta menangkap
     [54.1, 55.75, [14, 3.55, 5.0], [14, 3.0, 0.4]],             // tangis pecah close
@@ -1217,7 +1237,7 @@ function update(t: number) {
       else if (idx === 5) pose = t < 28.2 ? shockPose : softenPose;
       else if (idx === 6) pose = sternPose;
       else if (idx === 7) pose = t < 39.6 ? sternPose : softenPose;
-      else if (idx === 8) pose = bowPose;
+      else if (idx === 8) pose = t < 46.0 ? mediatorPose : bowPose;
       else if (idx === 9 || idx === 10) pose = softenPose;
       else if (idx === 11) pose = t < 58.6 ? pointPose : honorPose;
       else if (idx === 12) pose = honorPose;

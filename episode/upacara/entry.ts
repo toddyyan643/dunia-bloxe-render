@@ -285,7 +285,7 @@ function flagPole(x: number, z: number, hgt: number, s = 1) {
 
 // ---------- matahari pagi lembut + burung + kucing oranye ----------
 {
-  const sunG = new THREE.Group(); sunG.position.set(-20.5, 17.2, -22); scene.add(sunG); dyn.sun = sunG;
+  const sunG = new THREE.Group(); sunG.position.set(-21, 18.6, -18); sunG.scale.setScalar(0.78); scene.add(sunG); dyn.sun = sunG;
   const halo = new THREE.Mesh(new THREE.CircleGeometry(4.6, 36),
     new THREE.MeshBasicMaterial({ color: "#ffeec2", transparent: true, opacity: 0.35, toneMapped: false }));
   sunG.add(halo);
@@ -322,7 +322,7 @@ function makeBird(bodyCol: string, wingCol: string, s = 1) {
   }
   g.scale.setScalar(s); g.userData.wings = wings; scene.add(g); return g;
 }
-const bird = makeBird("#e86a2a", "#c94f1e", 1.55); dyn.bird = bird;
+const bird = makeBird("#e86a2a", "#c94f1e", 1.35); dyn.bird = bird;
 const bird2 = makeBird("#17a398", "#128276", 1.1); dyn.bird2 = bird2;
 const bird3 = makeBird("#8a5fc0", "#6a2fb8", 0.95); dyn.bird3 = bird3;
 function birdPos(t: number): [number, number, number] {
@@ -424,29 +424,29 @@ function catPos(t: number): [number, number, number] {
 {
   const hx = -1;
   flatBox(20, 0.06, 13, "#e3d7bf", hx, 0.03, -0.6);
-  put(scene, box(18, 11, 0.4, "#eadfc9"), hx, 5.5, -8.2);
-  put(scene, box(18, 1.1, 0.46, "#2563d8"), hx, 0.55, -8.15);
-  put(scene, signBoard("KELAS 6", 5.5, "#2563d8"), hx - 5.2, 9.5, -7.9);
+  put(scene, box(18, 11, 0.4, "#eadfc9"), hx, 5.5, -6.7);
+  put(scene, box(18, 1.1, 0.46, "#2563d8"), hx, 0.55, -6.65);
+  put(scene, signBoard("KELAS 6", 5.5, "#2563d8"), hx - 5.2, 9.5, -6.4);
   // papan tulis
-  put(scene, box(8.6, 4.4, 0.22, "#6b4a33"), hx + 1.6, 5.4, -7.95);
+  put(scene, box(8.6, 4.4, 0.22, "#6b4a33"), hx + 1.6, 5.4, -6.45);
   kitSign(8.0, 3.9, [
     { text: "BERANI ITU", size: 84, color: "#ffffff", y: 0.3 },
     { text: "TETAP BERDIRI", size: 84, color: "#ffe27a", y: 0.58 },
     { text: "walau sedih", size: 48, color: "#d8f2e2", y: 0.82 },
-  ], "#1e6b4a", scene, hx + 1.6, 5.4, -7.8);
+  ], "#1e6b4a", scene, hx + 1.6, 5.4, -6.3);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.2),
     new THREE.MeshStandardMaterial({ color: "#cfe4ee", transparent: true, opacity: 0.6, roughness: 0.15, side: THREE.DoubleSide }));
-  put(scene, glass, hx + 6.6, 5.4, -7.95);
-  put(scene, box(3.9, 0.28, 0.2, "#6b4a33"), hx + 6.6, 7.65, -7.93);
+  put(scene, glass, hx + 6.6, 5.4, -6.45);
+  put(scene, box(3.9, 0.28, 0.2, "#6b4a33"), hx + 6.6, 7.65, -6.43);
   // pintu kelas dibuka Arka masuk, ditutup Sinta (pivot engsel)
-  put(scene, box(3.1, 6.1, 0.24, "#5e3a1e"), hx - 6.9, 3.05, -8.05);
-  const classDoor = new THREE.Group(); classDoor.position.set(hx - 8.25, 0, -7.9); scene.add(classDoor);
+  put(scene, box(3.1, 6.1, 0.24, "#5e3a1e"), hx - 6.9, 3.05, -6.55);
+  const classDoor = new THREE.Group(); classDoor.position.set(hx - 8.25, 0, -6.4); scene.add(classDoor);
   dyn.classDoor = classDoor;
   put(classDoor, box(2.7, 5.8, 0.22, "#8a5a2b"), 1.35, 2.9, 0);
   put(classDoor, box(1.5, 2.0, 0.1, "#cfe4ee"), 1.35, 4.1, 0.14);
   put(classDoor, box(0.14, 0.55, 0.14, "#d8d8d8"), 2.45, 2.7, 0.22);
   // jam dinding kelas (jarum bergerak) + kalender
-  const clockG = new THREE.Group(); clockG.position.set(hx - 2.2, 8.6, -7.9); scene.add(clockG);
+  const clockG = new THREE.Group(); clockG.position.set(hx - 2.2, 8.6, -6.4); scene.add(clockG);
   const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.14, 28), mat("#f2efe6", 0.6));
   clockFace.rotation.x = Math.PI / 2; clockG.add(clockFace);
   const clockRim = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.09, 8, 32), mat("#b3262e", 0.6));
@@ -458,7 +458,7 @@ function catPos(t: number): [number, number, number] {
     { text: "JANUARI", size: 72, color: "#b3262e", y: 0.2 },
     { text: "1", size: 150, color: "#23262e", y: 0.55 },
     { text: "tahun baru", size: 44, color: "#666666", y: 0.84 },
-  ], "#f2efe6", scene, hx + 6.6, 8.9, -7.9);
+  ], "#f2efe6", scene, hx + 6.6, 8.9, -6.4);
   mejaKayu(hx - 5.6, -2.2, 3.2, 1.5, 1.4);
   // kursi ini digeser Sinta saat Arka masuk kelas
   const classChair = new THREE.Group(); classChair.position.set(hx - 5.6, 0, -3.6); scene.add(classChair);
@@ -551,13 +551,13 @@ let boardBerani: THREE.Group;
 {
   const hx = 29;
   flatBox(20, 0.06, 13, "#dbe4e9", hx, 0.03, -0.6);
-  put(scene, box(17, 11, 0.4, "#e6ecef"), hx, 5.5, -8.2);
-  put(scene, box(17, 1.1, 0.46, "#7a9ab0"), hx, 0.55, -8.15);
+  put(scene, box(17, 11, 0.4, "#e6ecef"), hx, 5.5, -6.2);
+  put(scene, box(17, 1.1, 0.46, "#7a9ab0"), hx, 0.55, -6.15);
   for (const sd of [-1, 1]) { const rf = put(scene, box(10, 0.45, 11, "#b3262e"), hx + sd * 4.1, 12.4, -10.5); rf.rotation.z = -sd * 0.32; }
   const porchRoof = put(scene, box(18.4, 0.35, 6.8, "#a83a30"), hx, 8.6, -5.0); porchRoof.rotation.x = 0.1;
   for (const px of [hx - 8.2, hx + 8.2]) put(scene, box(0.55, 8.4, 0.55, "#8a5a2b"), px, 4.2, -2.2);
-  put(scene, box(3.1, 6.1, 0.24, "#5e3a1e"), hx - 5.4, 3.05, -8.05);
-  const terasDoor = new THREE.Group(); terasDoor.position.set(hx - 6.75, 0, -7.9); scene.add(terasDoor);
+  put(scene, box(3.1, 6.1, 0.24, "#5e3a1e"), hx - 5.4, 3.05, -6.05);
+  const terasDoor = new THREE.Group(); terasDoor.position.set(hx - 6.75, 0, -5.9); scene.add(terasDoor);
   dyn.terasDoor = terasDoor;
   put(terasDoor, box(2.7, 5.8, 0.24, "#7a4a26"), 1.35, 2.9, 0);
   put(terasDoor, box(1.4, 1.9, 0.1, "#cfe4ee"), 1.35, 4.15, 0.15);
@@ -586,8 +586,8 @@ let boardBerani: THREE.Group;
   }
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.2),
     new THREE.MeshStandardMaterial({ color: "#cfe4ee", transparent: true, opacity: 0.6, roughness: 0.15, side: THREE.DoubleSide }));
-  put(scene, glass, hx + 5.2, 5.2, -7.95);
-  put(scene, box(3.7, 0.28, 0.2, "#6b4a33"), hx + 5.2, 7.45, -7.93);
+  put(scene, glass, hx + 5.2, 5.2, -5.95);
+  put(scene, box(3.7, 0.28, 0.2, "#6b4a33"), hx + 5.2, 7.45, -5.93);
   kursi(hx - 4.6, 0.6); kursi(hx + 4.6, 0.6, "#a87a42");
   mejaKayu(hx + 5.8, 2.4, 2.4, 1.3, 1.35);
   potFlowers(hx - 7.2, -1.6); potFlowers(hx + 7.2, -1.6);
@@ -1150,7 +1150,7 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
   const shots: [number, number, [number, number, number], [number, number, number]][] = [
     [4.62, 5.80, [-17.5, 5.2, 10.5], [-20.5, 13.5, -16]],       // matahari pagi + atap sekolah
     [7.55, 8.75, [-23.9, 3.3, 4.6], [-23.9, 2.1, -2.9]],        // pemimpin aba-aba + murid hormat
-    [8.8, 10.0, [-13.4, 6.2, 5.2], [-13.4, 7.6, -4.6]],         // bendera naik + petugas pengibar
+    [8.8, 10.0, [-12.6, 5.6, 6.2], [-12.8, 8.4, -4.6]],         // bendera naik + petugas pengibar
     [11.9, 13.3, [-18.8, 3.4, 7.8], [-18.8, 2.2, 0.4]],         // berdua full body
     [16.85, 18.05, [-14.7, 3.4, 4.2], [-14.7, 2.6, -0.9]],      // pembully tertawa menunjuk (close)
     [18.05, 19.25, [-18.2, 3.55, 4.7], [-18.1, 3.0, 0.4]],      // REACTION CUT wajah Arka menahan tangis
@@ -1159,11 +1159,11 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
     [26.1, 27.7, [-17.3, 1.9, 6.8], [-17.3, 1.15, 1.6]],        // sapu tangan jatuh, Arka menunduk
     [27.7, 29.0, [-18, 4.6, 11.5], [-18, 2.2, -2]],             // wide barisan tertawa
     [29.0, 30.05, [-20, 3.5, 5.4], [-20, 2.6, 0.2]],            // reaction Sinta sedih
-    [30.85, 32.3, [bp[0] - 0.8, bp[1] - 1.6, bp[2] + 6.5], bp],  // burung disorot, J-cut ke kelas
+    [30.85, 32.3, [bp[0] - 0.8, bp[1] - 1.6, bp[2] + 9.2], bp],  // burung disorot, J-cut ke kelas
     [32.34, 33.95, [-0.6, 4.8, 13.6], [-2.6, 2.3, -2]],         // wide kelas, pintu dibuka-ditutup
     [35.5, 36.8, [-0.7, 3.1, 5.4], [-0.6, 2.3, 0.6]],           // insert foto ayah dibawa
     [39.3, 40.6, [0.2, 3.2, 7.6], [-0.1, 2.2, 3.0]],            // foto diletakkan di meja
-    [40.6, 41.7, [-1.6, 7.4, 4.5], [-1.6, 8.6, -7.9]],          // insert jam dinding kelas
+    [40.6, 41.7, [-1.6, 7.4, 4.5], [-1.6, 8.6, -6.4]],          // insert jam dinding kelas
     [42.75, 44.9, [14, 5.2, 14.5], [14.8, 2.2, -1]],            // J-cut jalan: gerobak, sepeda, penengah berlari masuk
     [44.9, 46.25, [16.2, 3.8, 8.6], [16.4, 2.5, -0.6]],         // penengah besar tangan terangkat menghentikan pembully
     [46.3, 47.4, [14, 3.5, 5.6], [14, 2.7, 0.2]],               // reaction Arka dibela penengah
@@ -1171,7 +1171,7 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
     [49.55, 50.85, [hanky.position.x, 3.2, 6.4], [hanky.position.x, hanky.position.y, hanky.position.z]], // sapu tangan terbang
     [50.85, 51.95, [11.9, 3.5, 5.6], [11.85, 2.6, 0.3]],        // Sinta menangkap
     [54.1, 55.75, [13.8, 3.55, 4.9], [13.9, 3.0, 0.5]],         // tangis pecah close
-    [56.0, 57.65, [bp[0] - 0.8, bp[1] - 1.6, bp[2] + 6.5], bp],  // burung ke teras, J-cut pintu
+    [56.0, 57.65, [bp[0] - 0.8, bp[1] - 1.6, bp[2] + 9.2], bp],  // burung ke teras, J-cut pintu
     [59.4, 60.75, [27.8, 3.8, 8.8], [27.6, 2.1, -0.6]],         // saksi hormat + pembully menyerahkan tas
     [60.75, 62.05, [cp[0] + 2.6, 2.2, cp[2] + 5.2], [cp[0] - 0.4, 1.1, cp[2]]], // kucing menggesek kaki Arka
     [62.9, 66.55, [29, 4.6, 13.4], [29, 3.0, -1.4]],            // wide papan MENANGIS = BERANI

@@ -82,7 +82,7 @@ const SPEAKER = ["bimo", "bully", "bimo", "rina", "darma", "bimo", "bimo", "rina
 const TALKING = [false, true, true, true, true, true, false, true, true, true, true, true, false, true];
 const BIG = ["MISKIN = DILARANG DUDUK", "BUKAN UNTUK ANAK MISKIN!", "KURSI AYAHKU", "UNDANGAN KEHORMATAN", "PEWARIS BALAI INI?", "UNTUK SEMUA ORANG", "ANAK PENGAWAL ITU", "SURAT WASIAT AYAHMU", "MAAFKAN AKU, BIMO", "HORMAT UNTUK BIMO!", "BOLEH DUDUK BERSAMA?", "KURSI INI MILIKMU", "MISKIN = TETAP BERHAK", "LIKE, COMMENT, SHARE!"];
 const EMO: Record<string, Emotion2>[] = [
-  { bimo: "sad", rina: "sad", darma: "strict", bully: "smug" },
+  { bimo: "nervous", rina: "sad", darma: "strict", bully: "smug" },
   { bimo: "nervous", rina: "surprise", darma: "strict", bully: "laugh" },
   { bimo: "grief", rina: "sad", darma: "sad", bully: "smug" },
   { bimo: "surprise", rina: "happy", darma: "happy", bully: "smug" },
@@ -358,7 +358,7 @@ const BALAI = -32, WARTEG = -16, JALAN = 0, DAPUR = 16, TERAS = 32;
   kitSign(6.6, 2.1, [
     { text: "MISKIN = TETAP BERHAK", size: 56, color: "#1e7a3c", y: 0.38 },
     { text: "balai untuk semua orang", size: 40, color: "#444444", y: 0.74 },
-  ], "#eef6ee", board, 0, 5.0, 0);
+  ], "#eef6ee", board, 0, 4.15, 0);
   board.visible = false;
   potFlowers(BALAI - 9.2, 1.8); potFlowers(BALAI + 9.2, 1.8);
   // tamu latar beragam + pengawal seragam polos sama + pembawa nampan
@@ -976,7 +976,7 @@ function applyGrips(t: number) {
       pos = [lerp(held[0], lift[0], u), lerp(held[1], lift[1], u), lerp(held[2], lift[2], u)];
       rotY = lerp(ry, rry, u);
     }
-    invitation.visible = s <= 1 || s === 5;
+    invitation.visible = s <= 1 || (s === 5 && t >= STARTS[10]);
     invitation.position.set(pos[0], pos[1], pos[2]);
     invitation.rotation.set(-0.12, rotY, Math.sin(t * 2.4) * 0.05);
   }
@@ -1106,7 +1106,7 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
     [S[7] + 1.2, S[7] + 2.7, [BALAI - 1.8, 3.1, 5.8], [BALAI - 2.0, 2.3, 0.5]], // insert surat wasiat
     [S[8] + 2.0, S[8] + 3.4, [BALAI + 0.7, 3.2, 5.6], [BALAI + 0.4, 2.0, -0.8]], // pembully memasang bantal kursi
     [S[9] + 1.6, S[10] - 0.3, [BALAI, 4.8, 13.2], [BALAI, 2.7, -1.2]],   // wide hormat + kursi depan
-    [S[12] + 0.7, S[13] - 0.4, [BALAI, 5.0, 14.0], [BALAI, 3.2, -2.2]],  // wide papan TETAP BERHAK
+    [S[12] + 0.7, S[13] - 0.4, [BALAI, 4.1, 14.2], [BALAI, 2.7, -2.2]],  // wide papan TETAP BERHAK
   ];
   for (const [a, b, p, l] of shots) if (t >= a && t < b) return [p, l];
   return null;

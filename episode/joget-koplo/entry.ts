@@ -1287,13 +1287,8 @@ const maskSprite = document.createElement("canvas"); maskSprite.width = 512; mas
     sharpCtx.drawImage(maskSprite, fx - rx, fy - ry, rx * 2, ry * 2);
     g.drawImage(sharpCanvas, 0, 0);
   } else g.drawImage(renderer.domElement, 0, 0, W, H);
-  g.save();
-  const grad = g.createLinearGradient(0, 0, 0, 196);
-  grad.addColorStop(0, "rgba(0,0,0,0.46)"); grad.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = grad; g.fillRect(0, 0, W, 196); g.restore();
-  text("KARAKTER INI JOGET", W / 2, 44, 36, "#ffd21f", "#c1121f", 10);
-  text("KOPLO 95 DETIK!", W / 2, 94, 38, "#ffd21f", "#c1121f", 10);
-  // khusus episode ini: TANPA watermark overlay (mural tembok saja)
+  // revisi v2: TANPA judul overlay layar (judul kuning garis merah
+  // dihilangkan total) dan TANPA watermark overlay (mural tembok saja)
   if (big) text(big, 322, 240, big.length > 19 ? 32 : big.length > 13 ? 42 : 56, "#ffffff", "#b3121b", 12);
   const idx = STARTS.findIndex((s, i) => t >= s && t < s + DURS[i] + 0.35);
   if (idx >= 0) {

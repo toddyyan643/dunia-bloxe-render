@@ -24,6 +24,10 @@ import { sign as kitSign } from "../../modul/ekspresi-hujan/kit";
  * cut on action/match cut/J-cut/reaction/insert, murid latar
  * karakter katalog beragam (H/B/skin beda semua), properti
  * dipakai, burung+kucing disorot, matahari pagi sebentar.
+ * Detail pendukung dirancang per beat: 3 petugas pengibar
+ * menarik tali bendera, pemimpin barisan aba-aba hormat,
+ * pembawa nampan, 2 pembawa papan BERANI, 1 murid pembully
+ * mengejek lalu menebus dengan mengembalikan tas Arka.
  * Lapangan -> kelas -> jalan kampung -> teras. Dialog sama.
  * ============================================================ */
 
@@ -170,18 +174,18 @@ interface Student {
   c: Character; rig: ExpressionRig; hairGroup: THREE.Group;
   x: number; z: number; phase: number; scale: number; seed: number;
   hairCode: string; outfitCode: string; lastEmo: Emotion2 | "";
-  dispPose?: Pose;
+  role: string; dispPose?: Pose;
 }
 const students: Student[] = [];
-const STUDENT_HAIR = ["H001","H006","H011","H017","H028","H034","H041","H047","H053","H059","H066","H072","H078","H084","H091","H097","H103","H110","H116","H123","H129","H136"];
-const STUDENT_SKIN = ["#f6c39a","#e8a878","#c97e52","#a8663c","#f2b98c","#d99a68","#8a5636","#f8d0ac","#e0a070","#b87a4e","#f0bc90","#cc8a5a","#9c6a42","#f4c8a2","#dda276","#c08254","#eab088","#a87048","#f6cdaa","#d29462","#b47c50","#e6ac7e"];
+const STUDENT_HAIR = ["H001","H006","H011","H017","H028","H034","H041","H047","H053","H059","H066","H072","H078","H084","H091","H097","H103","H110","H116","H123","H129","H136","H143","H149","H155","H162","H168","H174","H181","H187"];
+const STUDENT_SKIN = ["#f6c39a","#e8a878","#c97e52","#a8663c","#f2b98c","#d99a68","#8a5636","#f8d0ac","#e0a070","#b87a4e","#f0bc90","#cc8a5a","#9c6a42","#f4c8a2","#dda276","#c08254","#eab088","#a87048","#f6cdaa","#d29462","#b47c50","#e6ac7e","#e2a87c","#c48a5e","#f0c49c","#b07a52","#daa06e","#9a6c46","#f4caa6","#ca9064"];
 const STUDENT_BOTTOM = ["#c93a32","#2e3a6e","#5a5e66","#6e4f30","#8e2f28","#24355e","#4a4e56","#7a5a36"];
 const STUDENT_SHOES = ["#17161a","#f2f2f2","#c93a32","#2563d8","#8a5a34","#1e9e5a"];
 const STUDENT_ACC = ["syal-pramuka","topi","kacamata","jam-tangan","tas-selempang","kalung"];
 const STUDENT_ACC_COL = ["#c93a32","#2563d8","#23262e","#f0b928","#1e9e5a","#e5488c","#17a398","#ff7a1a"];
 const sBase = (): Pose => ({ armL: [0, 0.08, -0.05], armR: [0, 0.08, -0.05], legL: [0, 0], legR: [0, 0], torso: [0, 0, 0], head: [0, 0, 0], hipY: 1.5 });
 const sP = (p: Partial<Pose>): Pose => ({ ...sBase(), ...p });
-function student(x: number, z: number, _shirt: string, phase: number) {
+function student(x: number, z: number, _shirt: string, phase: number, role = "lapangan") {
   const i = students.length;
   const female = i % 2 === 1;
   const hairCode = STUDENT_HAIR[i % STUDENT_HAIR.length];
@@ -231,7 +235,7 @@ function student(x: number, z: number, _shirt: string, phase: number) {
   scene.add(c.root);
   const rig = new ExpressionRig(101 + i * 7);
   rig.attach(c.head);
-  const st: Student = { c, rig, hairGroup, x, z, phase, scale, seed: 3.1 + i * 1.37, hairCode, outfitCode: outfit.code, lastEmo: "" };
+  const st: Student = { c, rig, hairGroup, x, z, phase, scale, seed: 3.1 + i * 1.37, hairCode, outfitCode: outfit.code, lastEmo: "", role };
   students.push(st); return st;
 }
 // pose murid: hormat / menertawakan menunjuk / kaget / hormat akhir
@@ -239,6 +243,15 @@ const stuSalute = sP({ armR: [-2.55, 0.25, -2.35], armL: [0.05, 0.1, -0.1], tors
 const stuLaugh = sP({ armR: [-1.45, 0.2, -0.25], armL: [-0.85, 0.55, -0.9], torso: [0.16, -0.1, 0.06], head: [-0.2, 0, 0.12] });
 const stuShock = sP({ armL: [-1.9, 0.7, -0.7], armR: [-1.9, 0.7, -0.7], torso: [-0.1, 0, 0], head: [-0.14, 0, 0] });
 const stuIdle = sP({ armL: [-0.3, 0.2, -0.6], armR: [-0.3, 0.2, -0.6], torso: [0.05, 0, 0.03], head: [0.06, 0, 0.05] });
+const stuSignal = sP({ armR: [-2.9, 0.3, -0.4], armL: [0.1, 0.85, -1.1], torso: [-0.05, -0.12, 0], head: [-0.1, -0.15, 0] });
+const stuPullUp = sP({ armL: [-2.3, 0.3, -0.7], armR: [-1.7, 0.3, -1.0], torso: [-0.14, 0, 0.04], head: [-0.34, 0, 0], legL: [-0.2, 0.25], legR: [0.25, 0.1] });
+const stuPullDown = sP({ armL: [-0.7, 0.3, -0.9], armR: [-1.15, 0.3, -1.15], torso: [0.3, 0, -0.04], head: [-0.18, 0, 0], legL: [0.25, 0.1], legR: [-0.2, 0.25] });
+const stuTray = sP({ armL: [-1.05, 0.35, -0.55], armR: [-1.05, 0.35, -0.55], torso: [0.06, 0, 0.03], head: [0.08, 0, 0.05] });
+const stuLiftBoard = sP({ armL: [-2.45, 0.45, -0.6], armR: [-2.45, 0.45, -0.6], torso: [-0.08, 0, 0], head: [-0.2, 0, 0] });
+const stuMock = sP({ armR: [-1.55, 0.25, -0.2], armL: [0.2, 0.95, -1.25], torso: [0.1, -0.18, 0.1], head: [-0.12, -0.2, 0.18] });
+const stuMockCry = sP({ armL: [-1.95, 0.4, -1.9], armR: [-1.95, 0.4, -1.9], torso: [0.18, 0, 0.08], head: [0.22, 0, 0.14] });
+const stuShame = sP({ armL: [-0.65, 0.3, -1.05], armR: [-0.65, 0.3, -1.05], torso: [0.34, 0, 0.04], head: [0.46, 0, 0.06] });
+const stuPresent = sP({ armL: [-1.25, 0.35, -0.45], armR: [-1.25, 0.35, -0.45], torso: [0.44, 0, 0.03], head: [0.4, 0, 0.05] });
 
 // bendera merah putih berkibar lembut
 const flagGroup = new THREE.Group();
@@ -375,6 +388,22 @@ function catPos(t: number): [number, number, number] {
   const shirts = ["#a9825a", "#f7f7f2", "#a9825a", "#f7f7f2", "#a9825a", "#f7f7f2", "#a9825a", "#f7f7f2"];
   for (let i = 0; i < 8; i++) student(hx - 7.7 + i * 2.2, -2.9, shirts[i], i * 0.9);
   for (let i = 0; i < 6; i++) student(hx - 6.6 + i * 2.6, -4.9, shirts[(i + 3) % 8], i * 1.3 + 0.4);
+  // DETAIL PENDUKUNG per beat: 3 petugas pengibar menarik tali di
+  // tiang, pemimpin barisan aba-aba, pembawa nampan, murid pembully
+  student(hx + 3.3, -3.3, "", 4.1, "pengibar");
+  student(hx + 4.6, -3.05, "", 4.7, "pengibar");
+  student(hx + 5.9, -3.3, "", 5.3, "pengibar");
+  student(hx - 7.1, -1.15, "", 5.9, "pemimpin");
+  student(hx - 4.9, 1.55, "", 6.5, "nampan");
+  student(hx + 2.3, -1.7, "", 7.1, "pembully");
+  const tray = new THREE.Group(); scene.add(tray); dyn.tray = tray;
+  put(tray, box(1.25, 0.09, 0.85, "#c9a227"), 0, 0, 0);
+  put(tray, box(0.85, 0.3, 0.6, "#d8232a"), 0, 0.2, 0);      // bendera lipat di nampan
+  put(tray, box(0.85, 0.16, 0.6, "#f2efe6"), 0, 0.42, 0);
+  const bullyBag = new THREE.Group(); scene.add(bullyBag); dyn.bullyBag = bullyBag;
+  put(bullyBag, box(0.78, 1.0, 0.46, "#c93a32"), 0, 0, 0);   // tas Arka dikembalikan pembully
+  put(bullyBag, box(0.54, 0.44, 0.15, "#3a3f4a"), 0, -0.05, 0.3);
+  bullyBag.visible = false;
   potFlowers(hx - 8.6, 1.8); potFlowers(hx + 8.6, 1.8);
   // mikrofon + buku di podium, tas sekolah berjejer (dipakai/dilihat)
   put(scene, box(0.07, 1.0, 0.07, "#3a3f4a"), hx - 2.1, 2.15, 1.9).rotation.z = 0.35;
@@ -569,8 +598,11 @@ let boardBerani: THREE.Group;
   ], "#fff7d6", boardBerani, 0, 4.9, 0);
   boardBerani.visible = false;
   // saksi murid di teras, ikut hormat di akhir
-  for (let i = 0; i < 4; i++) student(hx - 6.6 + i * 1.9, -3.1, i % 2 ? "#f7f7f2" : "#a9825a", i * 1.1 + 2);
-  for (let i = 0; i < 4; i++) student(hx + 3.4 + i * 1.9, -3.1, i % 2 ? "#a9825a" : "#f7f7f2", i * 1.4 + 3);
+  for (let i = 0; i < 4; i++) student(hx - 6.6 + i * 1.9, -3.1, "", i * 1.1 + 2, "teras");
+  for (let i = 0; i < 4; i++) student(hx + 3.4 + i * 1.9, -3.1, "", i * 1.4 + 3, "teras");
+  // 2 petugas pembawa papan MENANGIS = BERANI, mengangkatnya di puncak
+  student(hx - 2.9, -3.55, "", 8.3, "papan");
+  student(hx + 2.9, -3.55, "", 8.9, "papan");
 }
 
 // ---------- tokoh: 3 aktor main ----------
@@ -691,11 +723,66 @@ function applyProps(t: number, idx: number) {
   // murid katalog: hormat -> menertawakan menunjuk -> kaget -> bubar
   // bergeser; saksi teras hormat bertahap. Fase beda, tidak twinning.
   students.forEach((st, i) => {
-    const atTeras = i >= 14;
+    const atTeras = st.role === "teras";
     const delay = (i % 7) * 0.13 + Math.floor(i / 7) * 0.07;
     let pose = stuIdle, emo: Emotion2 = "neutral";
-    let ox = 0, oz = 0, bob = 0;
-    if (!atTeras) {
+    let ox = 0, oz = 0, bob = 0, absPos: [number, number] | null = null;
+    if (st.role === "pengibar") {
+      // menarik tali bergantian sampai bendera naik, lalu hormat
+      const pull = seg(t, 0.3, 1.0) * (1 - seg(t, 8.2, 9.0));
+      const cyc = 0.5 + 0.5 * Math.sin(t * 3.4 + st.phase * 2.1);
+      pose = blendPoseOvershoot(stuSalute, blendPoseOvershoot(stuPullUp, stuPullDown, cyc), pull);
+      if (t > 9.0) pose = blendPoseOvershoot(pose, stuSalute, seg(t, 9.0, 9.8));
+      emo = pull > 0.4 ? "determined" : "happy";
+      bob = pull * Math.abs(Math.sin(t * 3.4 + st.phase * 2.1)) * 0.06;
+    } else if (st.role === "pemimpin") {
+      // aba-aba hormat di awal, mencoba menghentikan tawa, lalu kaget
+      const signal = Math.max(seg(t, 0.25, 0.7) * (1 - seg(t, 2.3, 2.9)),
+        seg(t, 5.55, 6.0) * (1 - seg(t, 7.3, 7.9)),
+        seg(t, 16.6, 17.1) * (1 - seg(t, 18.6, 19.2)));
+      pose = blendPoseOvershoot(stuSalute, stuSignal, signal);
+      if (t > 25.4) pose = blendPoseOvershoot(pose, stuShock, seg(t, 27.8, 28.6) * (1 - seg(t, 30.2, 31.2)));
+      emo = signal > 0.5 ? "strict" : t > 27.8 && t < 30.2 ? "surprise" : "determined";
+    } else if (st.role === "nampan") {
+      pose = stuTray; emo = idx >= 3 && idx <= 5 ? "surprise" : "neutral";
+      oz = seg(t, 9.5, 11.0) * 0.5 - seg(t, 29.0, 30.5) * 0.5;
+      bob = Math.abs(Math.sin(t * 2.1 + st.phase)) * 0.03;
+    } else if (st.role === "papan") {
+      const lift = seg(t, S[11] + 0.2, S[11] + 1.9);
+      pose = blendPoseOvershoot(stuIdle, stuLiftBoard, lift);
+      if (t > S[12] + 1.2) pose = blendPoseOvershoot(pose, stuSalute, seg(t, S[12] + 1.2, S[12] + 2.0));
+      emo = lift > 0.5 ? "happy" : "neutral";
+      oz = seg(t, 56.2 + delay, 57.4 + delay) * 0.5;
+    } else if (st.role === "pembully") {
+      if (t < S[11]) {
+        // mengejek: menunjuk smug -> tertawa -> pura-pura menangis -> malu
+        ox = -seg(t, 15.1, 16.2) * 0.7 + seg(t, 28.5, 30.0) * 0.55;
+        oz = seg(t, 15.1, 16.2) * 0.35;
+        if (t < 15.1) { pose = stuSalute; emo = "smug"; }
+        else if (t < 25.4) { pose = stuMock; emo = t < 17.0 ? "smug" : "laugh"; bob = Math.abs(Math.sin(t * 7.5)) * 0.14; }
+        else if (t < 28.4) { pose = stuMockCry; emo = "laugh"; bob = Math.abs(Math.sin(t * 6.8)) * 0.1; }
+        else { pose = stuShame; emo = "sad"; }
+      } else {
+        // penyesalan terlihat: membawa tas Arka, menyerahkan dua tangan
+        // sambil menunduk, mundur, baru ikut hormat
+        if (t < 60.3) {
+          const u = seg(t, S[11], 60.3);
+          absPos = [lerp(23.9, 27.55, u), lerp(-2.6, 1.55, u)];
+          pose = stuPresent; emo = "sad";
+          bob = Math.abs(Math.sin(t * 7.2)) * 0.07;
+        } else if (t < 61.4) {
+          absPos = [27.55, 1.55]; pose = stuPresent; emo = "sad";
+        } else if (t < 62.4) {
+          const u = seg(t, 61.4, 62.4);
+          absPos = [lerp(27.55, 26.7, u), lerp(1.55, 0.1, u)];
+          pose = blendPoseOvershoot(stuPresent, stuShame, u); emo = "sad";
+        } else {
+          absPos = [26.7, 0.1];
+          pose = blendPoseOvershoot(stuShame, stuSalute, seg(t, 62.4, 63.3));
+          emo = t > 63.3 ? "happy" : "sad";
+        }
+      }
+    } else if (!atTeras) {
       const laughAmt = seg(t, S[3] + 0.25 + delay, S[3] + 0.85 + delay) * (1 - seg(t, S[5] + 2.6 + delay, S[5] + 3.4 + delay));
       const shockAmt = seg(t, S[5] + 2.8 + delay, S[5] + 3.5 + delay);
       const disperse = seg(t, S[5] + 3.6 + delay, S[6] - 0.4);
@@ -716,7 +803,20 @@ function applyProps(t: number, idx: number) {
     const m = livingMotion(pose, t, { seed: st.seed, speaking: false, lineAge: Math.max(0, t - S[idx] - delay), lookYaw: 0.15, energy: 0.8, holdArm: null });
     const dp = m.pose; dp.hipY += bob;
     st.c.setPose(dp);
-    st.c.root.position.set(st.x + ox, bob * 0.6, st.z + oz);
+    st.c.root.position.set(absPos ? absPos[0] : st.x + ox, bob * 0.6, absPos ? absPos[1] : st.z + oz);
+    if (st.role === "pembully") {
+      const bag = dyn.bullyBag;
+      bag.visible = t >= S[11];
+      if (bag.visible) {
+        if (t < 61.4) bag.position.set(st.c.root.position.x + 0.55, 1.75 + bob, st.c.root.position.z + 0.75);
+        else bag.position.set(28.35, 0.52, 2.15); // tas diletakkan di dekat Arka
+        bag.rotation.y = 0.25;
+      }
+    }
+    if (st.role === "nampan") {
+      dyn.tray.position.set(st.c.root.position.x, 2.02 + bob, st.c.root.position.z + 0.72);
+      dyn.tray.rotation.z = Math.sin(t * 2.1 + st.phase) * 0.04;
+    }
     st.c.root.rotation.y = Math.sin(t * 0.7 + st.phase) * 0.07;
     st.c.root.scale.set(st.scale * m.squashX, st.scale * m.squashY, st.scale * m.squashX);
     if (st.lastEmo !== emo) { st.rig.setEmotion(emo, 200, t); st.lastEmo = emo; }
@@ -1032,8 +1132,9 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
     [4.62, 5.80, [-18, 4.8, 9.5], [-23.5, 12.5, -18]],          // matahari pagi + atap sekolah
     [7.55, 8.75, [-21.5, 3.3, 4.8], [-21.5, 2.1, -2.9]],        // reaction murid hormat
     [11.9, 13.3, [-18.8, 3.4, 7.8], [-18.8, 2.2, 0.4]],         // berdua full body
-    [17.3, 18.55, [-16.5, 3.3, 4.6], [-16.5, 2.0, -2.9]],       // murid menertawakan menunjuk
-    [18.55, 19.7, [-20.1, 3.5, 5.2], [-20.1, 2.6, 0]],          // reaction Sinta kaget
+    [16.85, 18.05, [-16.4, 3.4, 3.6], [-16.4, 2.6, -1.7]],      // pembully tertawa menunjuk (close)
+    [18.05, 19.25, [-18, 3.55, 5.2], [-18, 3.0, 0.4]],          // REACTION CUT wajah Arka menahan tangis
+    [19.25, 20.35, [-20.1, 3.5, 5.2], [-20.1, 2.6, 0]],         // reaction Sinta kaget
     [22.4, 23.6, [-18.4, 2.9, 5.6], [-18.5, 2.2, 1.2]],         // insert sapu tangan digenggam
     [26.1, 27.7, [-17.6, 2.2, 6.2], [-17.4, 1.0, 2.0]],         // sapu tangan jatuh, Arka menunduk
     [27.7, 29.0, [-18, 4.6, 11.5], [-18, 2.2, -2]],             // wide barisan tertawa
@@ -1049,7 +1150,7 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
     [50.85, 51.95, [11.9, 3.5, 5.6], [11.85, 2.6, 0.3]],        // Sinta menangkap
     [54.1, 55.75, [14, 3.55, 5.0], [14, 3.0, 0.4]],             // tangis pecah close
     [56.0, 57.65, [bp[0] - 1, bp[1] - 2.2, bp[2] + 8.5], bp],    // burung ke teras, J-cut pintu
-    [59.4, 60.75, [24.5, 3.6, 5.2], [24.5, 2.1, -2.6]],         // saksi teras hormat
+    [59.4, 60.75, [26.2, 3.7, 6.4], [26.2, 2.0, -1.2]],         // saksi hormat + pembully menyerahkan tas
     [60.75, 62.05, [cp[0] + 1.8, 1.7, cp[2] + 4.6], [cp[0], 0.85, cp[2]]], // kucing menggesek kaki Arka
     [62.9, 66.55, [29, 4.6, 13.4], [29, 3.0, -1.4]],            // wide papan MENANGIS = BERANI
   ];

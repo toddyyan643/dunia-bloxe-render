@@ -1,4 +1,4 @@
-// Lapisan fisika anti-tembus untuk pipeline render Three.js DUNIA BLOXE.
+// Lapisan fisika anti-tembus untuk pipeline render Three.js RPL STUDIO.
 // Aturan user (2026-12-27): karakter/objek dilarang tembus satu sama lain,
 // termasuk pagar dan semua properti. Tabrakan = mental/memantul (restitusi)
 // dengan gesekan tangensial. Gravitasi -9,8 m/s^2 berlaku, kecuali adegan
@@ -107,7 +107,7 @@ export class PhysicsWorld {
       }
     }
     // --- resolusi tabrakan (beberapa iterasi agar kerumunan stabil) ---
-    for (let iter = 0; iter < 3; iter++) {
+    for (let iter = 0; iter < 4; iter++) {
       for (let i = 0; i < this.bodies.length; i++)
         for (let j = i + 1; j < this.bodies.length; j++)
           this.resolvePair(this.bodies[i], this.bodies[j]);
@@ -196,7 +196,8 @@ export class PhysicsWorld {
     this.bounce(b, nx, nz);
   }
 
-  // penetrasi maksimum tersisa (untuk verifikasi; target 0)
+  // penetrasi maksimum tersisa antar kapsul DAN vs properti statis
+  // (untuk verifikasi anti-tembus; target <= 0, toleransi solver 1e-3)
   maxPenetration(): number {
     let worst = 0;
     for (let i = 0; i < this.bodies.length; i++)
@@ -205,6 +206,29 @@ export class PhysicsWorld {
         if (a.y > b.y + b.height || b.y > a.y + a.height) continue;
         const d = Math.hypot(b.pos.x - a.pos.x, b.pos.z - a.pos.z);
         worst = Math.max(worst, a.radius + b.radius - d);
+      }
+    for (const b of this.bodies)
+      for (const s of this.statics) {
+        if (s.top !== undefined && b.y >= s.top) continue;
+        if (s.kind === "circle") {
+          worst = Math.max(worst, b.radius + s.radius - Math.hypot(b.pos.x - s.x, b.pos.z - s.z));
+        } else if (s.kind === "segment") {
+          const abx = s.bx - s.ax, abz = s.bz - s.az;
+          const len2 = abx * abx + abz * abz || 1;
+          let u = ((b.pos.x - s.ax) * abx + (b.pos.z - s.az) * abz) / len2;
+          u = Math.max(0, Math.min(1, u));
+          worst = Math.max(worst, b.radius + s.radius -
+            Math.hypot(b.pos.x - (s.ax + abx * u), b.pos.z - (s.az + abz * u)));
+        } else {
+          const cx = Math.max(s.minX, Math.min(s.maxX, b.pos.x));
+          const cz = Math.max(s.minZ, Math.min(s.maxZ, b.pos.z));
+          const d = Math.hypot(b.pos.x - cx, b.pos.z - cz);
+          // pusat di dalam kotak: penetrasi = radius + jarak ke sisi terdekat
+          const inside = d < 1e-9
+            ? b.radius + Math.min(b.pos.x - s.minX, s.maxX - b.pos.x, b.pos.z - s.minZ, s.maxZ - b.pos.z)
+            : b.radius - d;
+          worst = Math.max(worst, inside);
+        }
       }
     return worst;
   }

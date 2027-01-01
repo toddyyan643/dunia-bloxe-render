@@ -32,6 +32,17 @@ import { sign as kitSign } from "../../modul/ekspresi-hujan/kit";
  * jalan, tangan terangkat menghentikan pembully, membela
  * Arka, pembully malu menunduk mundur, lalu ia minta maaf.
  * Lapangan -> kelas -> jalan kampung -> teras. Dialog sama.
+ * v3 koreksi bos: ANTI-TEMBUS total (semua murid+kucing jadi
+ * kapsul fisika, semua properti latar jadi collider AABB/
+ * lingkaran/segmen, tabrakan memantul restitusi+gesekan,
+ * gravitasi benda jatuh), GENGGAMAN pas dari posisi tangan
+ * asli (jari membungkus permukaan benda, benda mengikuti
+ * tangan, lengan pemegang gestur dikurangi), JALAN mulus
+ * manusia untuk semua yang berpindah (kaki bergantian fase
+ * dari jarak nyata, ayunan tangan berlawanan, menyamping
+ * model sendiri, tidak diseret), SERAGAM SAMA polos B434
+ * Pramuka untuk Arka+pembully+semua murid (beragam hanya
+ * skin/rambut/wajah/tinggi, bukan baju).
  * ============================================================ */
 
 const W = 720, H = 1280, DUR = 75;
@@ -178,14 +189,12 @@ interface Student {
   x: number; z: number; phase: number; scale: number; seed: number;
   hairCode: string; outfitCode: string; lastEmo: Emotion2 | "";
   role: string; dispPose?: Pose;
+  skin: string; body?: Body; tx: number; tz: number; bob: number;
+  prevTx?: number; prevTz?: number; walk: WalkState; ry: number; vx: number; vz: number;
 }
 const students: Student[] = [];
 const STUDENT_HAIR = ["H001","H006","H011","H017","H028","H034","H041","H047","H053","H059","H066","H072","H078","H084","H091","H097","H103","H110","H116","H123","H129","H136","H143","H149","H155","H162","H168","H174","H181","H187"];
 const STUDENT_SKIN = ["#f6c39a","#e8a878","#c97e52","#a8663c","#f2b98c","#d99a68","#8a5636","#f8d0ac","#e0a070","#b87a4e","#f0bc90","#cc8a5a","#9c6a42","#f4c8a2","#dda276","#c08254","#eab088","#a87048","#f6cdaa","#d29462","#b47c50","#e6ac7e","#e2a87c","#c48a5e","#f0c49c","#b07a52","#daa06e","#9a6c46","#f4caa6","#ca9064"];
-const STUDENT_BOTTOM = ["#c93a32","#2e3a6e","#5a5e66","#6e4f30","#8e2f28","#24355e","#4a4e56","#7a5a36"];
-const STUDENT_SHOES = ["#17161a","#f2f2f2","#c93a32","#2563d8","#8a5a34","#1e9e5a"];
-const STUDENT_ACC = ["syal-pramuka","topi","kacamata","jam-tangan","tas-selempang","kalung"];
-const STUDENT_ACC_COL = ["#c93a32","#2563d8","#23262e","#f0b928","#1e9e5a","#e5488c","#17a398","#ff7a1a"];
 const sBase = (): Pose => ({ armL: [0, 0.08, -0.05], armR: [0, 0.08, -0.05], legL: [0, 0], legR: [0, 0], torso: [0, 0, 0], head: [0, 0, 0], hipY: 1.5 });
 const sP = (p: Partial<Pose>): Pose => ({ ...sBase(), ...p });
 function student(x: number, z: number, _shirt: string, phase: number, role = "lapangan") {
@@ -198,47 +207,21 @@ function student(x: number, z: number, _shirt: string, phase: number, role = "la
     skin: STUDENT_SKIN[i % STUDENT_SKIN.length], shirt: "#e9e4d8", pants: "#3a3f4a", brow: style.brow,
     hair: (h) => { buildHairStyle(hairGroup, style); h.add(hairGroup); },
   });
-  const baseOutfit = outfitByCode("B" + (431 + (i % 4)));
-  const outfit = {
-    ...baseOutfit,
-    code: baseOutfit.code + "-V" + String(i + 1).padStart(2, "0"), // varian unik tiap murid
-    bottom: STUDENT_BOTTOM[i % STUDENT_BOTTOM.length],
-    skirt: female && i % 4 !== 3,
-    shoes: STUDENT_SHOES[i % STUDENT_SHOES.length],
-    accessory: STUDENT_ACC[i % STUDENT_ACC.length],
-  };
+  // SERAGAM SAMA polos untuk SEMUA murid (Arka, pembully, latar):
+  // B434 Pramuka cokelat + bawahan cokelat tua + sepatu hitam +
+  // syal pramuka merah-putih yang sama. Keberagaman hanya dari
+  // skin, rambut H unik, wajah, dan tinggi/skala -- BUKAN baju.
+  const outfit = { ...outfitByCode("B434"), shoes: "#17161a", accessory: "tanpa", skirt: false };
   applyOutfit(c, outfit);
-  // aksesori pembeda terlihat (seragam tetap polos)
-  const acc = role === "pembully" ? "syal-pramuka" : outfit.accessory, accCol = STUDENT_ACC_COL[i % STUDENT_ACC_COL.length];
-  put(c.torso, box(0.94, 0.58, 0.34, accCol, 0.1), 0, 0.72, -0.56); // ransel warna beda
-  if (acc === "syal-pramuka") {
-    put(c.torso, box(0.5, 0.34, 0.06, "#c93a32", 0.02), 0, 1.08, 0.4, 0, 0, 0.0);
-    put(c.torso, box(0.5, 0.12, 0.06, "#f7f7f2", 0.02), 0, 1.2, 0.41);
-  } else if (acc === "topi") {
-    put(c.head, box(1.38, 0.28, 1.26, accCol, 0.12), 0, 1.5, 0);
-    put(c.head, box(1.05, 0.07, 0.5, accCol, 0.02), 0, 1.38, 0.78);
-  } else if (acc === "kacamata") {
-    for (const sd of [1, -1]) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.035, 8, 24), mat(accCol, 0.4));
-      put(c.head, ring, sd * 0.3, 0.72, 0.58);
-    }
-    put(c.head, box(0.24, 0.05, 0.04, accCol, 0.01), 0, 0.76, 0.58);
-  } else if (acc === "jam-tangan") {
-    put(c.arms[1].e, box(0.37, 0.16, 0.42, accCol, 0.05), 0, -0.52, 0);
-  } else if (acc === "tas-selempang") {
-    put(c.torso, box(0.14, 1.5, 0.05, accCol, 0.02), 0, 0.72, 0.42, 0, 0, 0.62);
-    put(c.torso, box(0.6, 0.48, 0.24, accCol, 0.08), -0.52, 0.16, 0.3);
-  } else {
-    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.03, 8, 28), mat(accCol, 0.35));
-    put(c.torso, chain, 0, 1.16, 0.34, 0.5, 0, 0);
-  }
+  put(c.torso, box(0.5, 0.34, 0.06, "#c93a32", 0.02), 0, 1.08, 0.4);   // syal pramuka sama
+  put(c.torso, box(0.5, 0.12, 0.06, "#f7f7f2", 0.02), 0, 1.2, 0.41);
   const scale = 0.8 + ((i * 37) % 13) * 0.011; // 0.80-0.93, sebanding Arka 0.9
   c.root.scale.setScalar(scale);
   c.root.position.set(x, 0, z);
   scene.add(c.root);
   const rig = new ExpressionRig(101 + i * 7);
   rig.attach(c.head);
-  const st: Student = { c, rig, hairGroup, x, z, phase, scale, seed: 3.1 + i * 1.37, hairCode, outfitCode: outfit.code, lastEmo: "", role };
+  const st: Student = { c, rig, hairGroup, x, z, phase, scale, seed: 3.1 + i * 1.37, hairCode, outfitCode: outfit.code, lastEmo: "", role, skin: STUDENT_SKIN[i % STUDENT_SKIN.length], tx: x, tz: z, bob: 0, walk: newWalkState(i * 0.37), ry: 0, vx: 0, vz: 0 };
   students.push(st); return st;
 }
 // pose murid: hormat / menertawakan menunjuk / kaget / hormat akhir
@@ -272,9 +255,9 @@ function flagPole(x: number, z: number, hgt: number, s = 1) {
   put(g, box(1.2, 0.45, 1.2, "#c9bda0"), 0, 0.7, 0);
   const flag = new THREE.Group(); flag.position.set(0.1, hgt - 4.4, 0); g.add(flag); flagInner = flag;
   // tali + katrol: bendera benar-benar dinaikkan saat upacara
-  flagRope = put(g, box(0.045, 1, 0.045, "#8a7a5a"), -0.22, hgt / 2, 0);
+  flagRope = put(g, box(0.045, 1, 0.045, "#8a7a5a"), -0.22, hgt / 2, 0.55);
   flagPulley = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 8, 18), mat("#6b4a33", 0.5));
-  flagPulley.position.set(-0.22, hgt - 0.35, 0); g.add(flagPulley);
+  flagPulley.position.set(-0.22, hgt - 0.35, 0.55); g.add(flagPulley);
   const geo = new THREE.PlaneGeometry(3.4 * s, 0.85 * s, 16, 4);
   flagRed = new THREE.Mesh(geo.clone(), new THREE.MeshStandardMaterial({ color: "#d8232a", side: THREE.DoubleSide, roughness: 0.7 }));
   flagRed.position.set(1.7 * s, 0.43 * s, 0); flag.add(flagRed);
@@ -389,13 +372,15 @@ function catPos(t: number): [number, number, number] {
   ], "#f0ede2", scene, hx - 6.2, 4.6, -3.6);
   // barisan murid latar
   const shirts = ["#a9825a", "#f7f7f2", "#a9825a", "#f7f7f2", "#a9825a", "#f7f7f2", "#a9825a", "#f7f7f2"];
-  for (let i = 0; i < 8; i++) student(hx - 7.7 + i * 2.2, -2.9, shirts[i], i * 0.9);
-  for (let i = 0; i < 6; i++) student(hx - 6.6 + i * 2.6, -4.9, shirts[(i + 3) % 8], i * 1.3 + 0.4);
+  for (const [i, rx] of [-25.7, -23.5, -21.3, -19.1, -16.9, -10.9].entries())
+    student(rx, -2.9, shirts[i], i * 0.9);
+  for (const [i, rx] of [-25.9, -23.3, -20.7, -18.1, -15.9, -11.3].entries())
+    student(rx, -4.9, shirts[(i + 3) % 8], i * 1.3 + 0.4);
   // DETAIL PENDUKUNG per beat: 3 petugas pengibar menarik tali di
   // tiang, pemimpin barisan aba-aba, pembawa nampan, murid pembully
-  student(hx + 3.3, -3.3, "", 4.1, "pengibar");
-  student(hx + 4.6, -3.05, "", 4.7, "pengibar");
-  student(hx + 5.9, -3.3, "", 5.3, "pengibar");
+  student(-14.55, -3.45, "", 4.1, "pengibar");  // kiri tali, menghadap bendera
+  student(-13.62, -3.15, "", 4.7, "pengibar");  // tepat di depan tali
+  student(-12.55, -3.45, "", 5.3, "pengibar");  // kanan tali
   student(hx - 7.1, -1.15, "", 5.9, "pemimpin");
   student(hx - 4.9, 1.55, "", 6.5, "nampan");
   student(hx + 3.8, -0.9, "", 7.1, "pembully");
@@ -406,6 +391,9 @@ function catPos(t: number): [number, number, number] {
   const bullyBag = new THREE.Group(); scene.add(bullyBag); dyn.bullyBag = bullyBag;
   put(bullyBag, box(0.78, 1.0, 0.46, "#c93a32"), 0, 0, 0);   // tas Arka dikembalikan pembully
   put(bullyBag, box(0.54, 0.44, 0.15, "#3a3f4a"), 0, -0.05, 0.3);
+  put(bullyBag, box(0.62, 0.1, 0.12, "#8e2f28"), 0, 0.58, 0);      // handle atas
+  put(bullyBag, box(0.1, 0.22, 0.1, "#8e2f28"), -0.26, 0.48, 0);
+  put(bullyBag, box(0.1, 0.22, 0.1, "#8e2f28"), 0.26, 0.48, 0);
   bullyBag.visible = false;
   potFlowers(hx - 8.6, 1.8); potFlowers(hx + 8.6, 1.8);
   // mikrofon + buku di podium, tas sekolah berjejer (dipakai/dilihat)
@@ -567,6 +555,8 @@ let boardBerani: THREE.Group;
   const canBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.75, 16), mat("#17a398", 0.55));
   can.add(canBody);
   put(can, box(0.85, 0.14, 0.14, "#128276"), 0.62, 0.18, 0, 0, 0, -0.5);
+  const canHandle = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.055, 8, 20, Math.PI), mat("#128276", 0.55));
+  canHandle.position.y = 0.38; can.add(canHandle);                  // handle genggaman
   const rose = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.3, 12), mat("#128276", 0.55));
   rose.rotation.z = 1.1; rose.position.set(1.05, -0.02, 0); can.add(rose);
   const drops: THREE.Mesh[] = [];
@@ -601,11 +591,11 @@ let boardBerani: THREE.Group;
   ], "#fff7d6", boardBerani, 0, 4.9, 0);
   boardBerani.visible = false;
   // saksi murid di teras, ikut hormat di akhir
-  for (let i = 0; i < 4; i++) student(hx - 6.6 + i * 1.9, -3.1, "", i * 1.1 + 2, "teras");
-  for (let i = 0; i < 4; i++) student(hx + 3.4 + i * 1.9, -3.1, "", i * 1.4 + 3, "teras");
+  for (const [i, rx] of [21.9, 23.7, 25.3].entries()) student(rx, -3.1, "", i * 1.1 + 2, "teras");
+  for (const [i, rx] of [32.9, 34.7, 36.5].entries()) student(rx, -3.1, "", i * 1.4 + 3, "teras");
   // 2 petugas pembawa papan MENANGIS = BERANI, mengangkatnya di puncak
-  student(hx - 2.9, -3.55, "", 8.3, "papan");
-  student(hx + 2.9, -3.55, "", 8.9, "papan");
+  student(hx - 2.6, -3.42, "", 8.3, "papan");  // tangan di tiang kiri papan
+  student(hx + 2.6, -3.42, "", 8.9, "papan");  // tangan di tiang kanan papan
 }
 
 // ---------- tokoh: 3 aktor main ----------
@@ -619,9 +609,10 @@ interface Actor {
   holdArm: "L" | "R" | null; boost: number; rank: number;
   speaking: boolean; lineAge: number; lookYaw: number; energy: number; eyeYaw: number;
   dispPose?: Pose; poseFrom?: Pose; poseTarget?: Pose; poseT: number;
+  vx: number; vz: number;
   ryDisp?: number; prevPos?: { x: number; z: number };
 }
-const world = new PhysicsWorld({ gravity: -9.8, restitution: 0.35, friction: 0.82 });
+const world = new PhysicsWorld({ gravity: -9.8, restitution: 0.38, friction: 0.8, springK: 90, springC: 17, maxSpeed: 8 });
 let simTime = 0, simInit = false;
 const allActors: Actor[] = [];
 function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string, scale: number): Actor {
@@ -631,12 +622,16 @@ function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string, scal
     skin: SKIN_PEACH, shirt: "#f1eee6", pants: "#3a3f4a", brow: style.brow,
     hair: (h) => { buildHairStyle(hairGroup, style); h.add(hairGroup); },
   });
-  applyOutfit(c, outfitByCode(outfitCode));
+  // seragam sekolah B434: sepatu hitam + tanpa aksesori, SAMA
+  // persis dengan semua murid (Arka termasuk seragam yang sama)
+  applyOutfit(c, outfitCode === "B434"
+    ? { ...outfitByCode(outfitCode), shoes: "#17161a", accessory: "tanpa", skirt: false }
+    : outfitByCode(outfitCode));
   c.root.scale.setScalar(scale); scene.add(c.root);
   const seed = allActors.length * 1.7 + 0.3;
   const rig = new ExpressionRig(Math.round(seed * 10) + 3);
   rig.attach(c.head);
-  const body = world.addBody({ id: `a${allActors.length}`, pos: { x: 0, z: 99 }, radius: 0.52 * scale, height: 3.6 * scale, mass: scale });
+  const body = world.addBody({ id: `a${allActors.length}`, pos: { x: 0, z: 99 }, radius: 0.6 * scale, height: 3.6 * scale, mass: scale });
   const blob = new THREE.Mesh(new THREE.CircleGeometry(0.6 * scale, 18),
     new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.18, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.22; scene.add(blob);
@@ -645,7 +640,7 @@ function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string, scal
     walking: false, walk: newWalkState(allActors.length), rig, hairGroup,
     lastEmo: "", cheek: 0.25, breath: 0, headTilt: 0, hairSway: 0,
     holdArm: null, boost: 0, rank: allActors.length, poseT: 1,
-    speaking: false, lineAge: 0, lookYaw: 0, energy: 1, eyeYaw: 0,
+    speaking: false, lineAge: 0, lookYaw: 0, energy: 1, eyeYaw: 0, vx: 0, vz: 0,
   };
   allActors.push(a); return a;
 }
@@ -653,9 +648,46 @@ const arka = actor("ours", "H022", "B434", 0.9);
 const sinta = actor("girl", "H013", "B257", 0.97);
 const kepala = actor("ours", "H025", "B415", 1.08); // tokoh besar penengah, paling berwibawa
 arka.holdArm = "L"; // tangan kiri menggenggam sapu tangan ayahnya
+sinta.holdArm = "R"; // tangan kanan memegang buku / penyiram / menangkap sapu tangan
+kepala.holdArm = "R"; // tangan kanan memegang penggaris
+// syal pramuka Arka SAMA dengan semua murid (seragam sama polos)
+put(arka.c.torso, box(0.5, 0.34, 0.06, "#c93a32", 0.02), 0, 1.08, 0.4);
+put(arka.c.torso, box(0.5, 0.12, 0.06, "#f7f7f2", 0.02), 0, 1.2, 0.41);
+// SEMUA murid latar + kucing = kapsul fisika anti-tembus (bukan
+// dekorasi kinematik): target koreografi + pegas + pantulan.
+for (const [i, st] of students.entries())
+  st.body = world.addBody({ id: `stu${i}`, pos: { x: st.x, z: st.z }, radius: 0.6 * st.scale, height: 3.5 * st.scale, mass: 0.9 });
+const catBody = world.addBody({ id: "cat", pos: { x: 36.5, z: 2.8 }, radius: 0.55, height: 1.25, mass: 0.45 });
+let catTx = 36.5, catTz = 2.8, catPrevTx = 36.5, catPrevTz = 2.8;
+const studentByRole = (role: string) => students.find(st => st.role === role)!;
 const tears = makeTearStreams();
+// jari membungkus permukaan tiap benda pegangan
+addFingers(dyn.tray, 0, -0.1, 0.46, studentByRole("nampan").skin, 0.13);       // jari di tepi depan nampan
+addFingers(dyn.bullyBag, 0, 0.6, 0.1, studentByRole("pembully").skin, 0.12);  // jari di handle tas
+addFingers(dyn.photo, 0, -0.78, 0.1, SKIN_PEACH, 0.12);                       // jari di tepi bawah foto
+addFingers(dyn.bookSinta, -0.2, -0.52, 0.14, SKIN_PEACH, 0.1);                // jari di sampul buku
+addFingers(dyn.rulerKepala, 0, -0.28, 0.09, SKIN_PEACH, 0.07);                // jari di ujung penggaris
+addFingers(dyn.waterCan, 0, 0.68, 0.08, SKIN_PEACH, 0.09);                    // jari di handle penyiram
 arka.c.head.add(tears.group);
 
+// ---------- GENGGAMAN PAS (standar bos, semua film) ----------
+// Benda dipegang dipasang dari POSISI TANGAN ASLI sesudah pose +
+// fisika (bukan offset tetap dari badan): permukaan benda tepat
+// di permukaan tangan, jari kecil membungkus sisi depan benda,
+// benda mengikuti tangan tiap frame, lengan pemegang gesturnya
+// dikurangi (holdArm livingMotion 18%). Tangan tidak masuk ke
+// dalam benda dan tidak tembus badan sendiri/orang lain karena
+// kapsul badan menjaga jarak antar tokoh.
+const _hv = new THREE.Vector3();
+function handWorld(c: Character, side: "L" | "R"): THREE.Vector3 {
+  c.root.updateMatrixWorld(true);
+  _hv.set(0, -0.68, 0); // pusat kubus tangan di ujung lengan bawah
+  return c.arms[side === "L" ? 0 : 1].e.localToWorld(_hv.clone());
+}
+function addFingers(prop: THREE.Group, x: number, y: number, z: number, skin: string, spread = 0.11) {
+  for (let i = 0; i < 4; i++)
+    put(prop, box(0.085, 0.24, 0.085, skin, 0.03), x + (i - 1.5) * spread, y, z);
+}
 // sapu tangan ayah: kain putih kecil di genggaman Arka, naik ke wajah saat tangis pecah
 const hanky = new THREE.Group(); scene.add(hanky);
 {
@@ -668,6 +700,7 @@ const hanky = new THREE.Group(); scene.add(hanky);
   const heart = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),
     new THREE.MeshStandardMaterial({ color: "#e5488c", roughness: 0.6 }));
   heart.scale.set(1, 0.9, 0.35); heart.position.set(0.14, 0.12, 0.02); hanky.add(heart);
+  addFingers(hanky, 0, 0.3, 0.06, SKIN_PEACH, 0.09); // jari menggenggam tepi atas kain
 }
 // kelopak bunga lembut di puncak haru (hormat + penutup)
 const petals: THREE.Mesh[] = [];
@@ -713,7 +746,7 @@ function applyProps(t: number, idx: number) {
   cat.visible = t > 59.6;
   if (cat.visible) {
     const cp = catPos(t), cp2 = catPos(Math.min(74.9, t + 0.12));
-    cat.position.set(cp[0], Math.abs(Math.sin(t * 9)) * (t < 63.2 ? 0.05 : 0.012), cp[2]);
+    catTx = cp[0]; catTz = cp[2]; // posisi akhir ditentukan kapsul fisika
     const dx = cp2[0] - cp[0], dz = cp2[2] - cp[2];
     if (Math.hypot(dx, dz) > 0.001) cat.rotation.y = Math.atan2(-dz, dx);
     else cat.rotation.y = -2.2; // duduk menatap Arka/kamera
@@ -816,24 +849,40 @@ function applyProps(t: number, idx: number) {
       bob = saluteAmt * Math.abs(Math.sin(t * 3.2 + st.phase)) * 0.035;
       oz = seg(t, 56.2 + delay, 57.4 + delay) * 0.5; // maju bersiap saat pintu teras dibuka (J-cut)
     }
-    const m = livingMotion(pose, t, { seed: st.seed, speaking: false, lineAge: Math.max(0, t - S[idx] - delay), lookYaw: 0.15, energy: 0.8, holdArm: null });
+    // target koreografi -> kapsul fisika yang menentukan posisi akhir
+    st.tx = absPos ? absPos[0] : st.x + ox;
+    st.tz = absPos ? absPos[1] : st.z + oz;
+    st.bob = bob;
+    const holdArm = st.role === "nampan" || st.role === "papan" || st.role === "pengibar" ? "L"
+      : st.role === "pembully" && t >= S[11] ? "L" : null;
+    const m = livingMotion(pose, t, { seed: st.seed, speaking: false, lineAge: Math.max(0, t - S[idx] - delay), lookYaw: 0.15, energy: 0.8, holdArm });
     const dp = m.pose; dp.hipY += bob;
+    // JALAN manusia untuk murid yang berpindah (pembully menyusul/
+    // menyerahkan tas, barisan bubar, saksi maju): kaki bergantian
+    // fase dari jarak nyata, tidak diseret; lengan tetap pose peran
+    // (memegang nampan/tas/tali/papan), menyamping model sendiri
+    // lewat updateWalk. Kecepatan dari target frame ini vs lalu.
+    const fdt = 1 / 24;
+    const vx = st.prevTx === undefined ? 0 : (st.tx - st.prevTx) / fdt;
+    const vz = st.prevTz === undefined ? 0 : (st.tz - st.prevTz) / fdt;
+    st.vx = vx; st.vz = vz;
+    const spd = Math.hypot(vx, vz);
+    const jumpCut = spd > 6; // potong adegan: bukan jalan
+    if (spd > 0.32 && !jumpCut) {
+      const ryMove = Math.max(-1.25, Math.min(1.25, Math.atan2(vx, vz)));
+      const wp = updateWalk(st.walk, vx, vz, ryMove, fdt, st.scale, spd * fdt);
+      dp.legL = wp.legL; dp.legR = wp.legR; dp.legLz = wp.legLz; dp.legRz = wp.legRz;
+      dp.footL = wp.footL; dp.footR = wp.footR;
+      dp.hipY = wp.hipY + bob * 0.4;
+      st.ry = ryMove;
+    } else {
+      st.walk.amp *= 0.8;
+      st.ry = st.role === "pengibar" ? 2.9 + Math.sin(t * 0.7 + st.phase) * 0.06 // menghadap bendera, tangan ke tali
+        : Math.sin(t * 0.7 + st.phase) * 0.07;
+    }
+    st.prevTx = st.tx; st.prevTz = st.tz;
     st.c.setPose(dp);
-    st.c.root.position.set(absPos ? absPos[0] : st.x + ox, bob * 0.6, absPos ? absPos[1] : st.z + oz);
-    if (st.role === "pembully") {
-      const bag = dyn.bullyBag;
-      bag.visible = t >= S[11];
-      if (bag.visible) {
-        if (t < 61.4) bag.position.set(st.c.root.position.x + 0.55, 1.75 + bob, st.c.root.position.z + 0.75);
-        else bag.position.set(28.35, 0.52, 2.15); // tas diletakkan di dekat Arka
-        bag.rotation.y = 0.25;
-      }
-    }
-    if (st.role === "nampan") {
-      dyn.tray.position.set(st.c.root.position.x, 2.02 + bob, st.c.root.position.z + 0.72);
-      dyn.tray.rotation.z = Math.sin(t * 2.1 + st.phase) * 0.04;
-    }
-    st.c.root.rotation.y = Math.sin(t * 0.7 + st.phase) * 0.07;
+    st.c.root.rotation.y = st.ry;
     st.c.root.scale.set(st.scale * m.squashX, st.scale * m.squashY, st.scale * m.squashX);
     if (st.lastEmo !== emo) { st.rig.setEmotion(emo, 200, t); st.lastEmo = emo; }
     const fr = st.rig.update(t, { gx: Math.sin(t * 0.8 + st.phase) * 0.35, gy: 0 }, false);
@@ -850,27 +899,7 @@ function applyProps(t: number, idx: number) {
   // jam dinding kelas berputar
   (dynParts.minHand as THREE.Mesh).rotation.z = -t * 0.5;
   (dynParts.hourHand as THREE.Mesh).rotation.z = -0.9 - t * 0.04;
-  // foto ayah: dibawa Arka masuk -> diletakkan di meja kelas
-  const [ax, az] = setPos(t, "arka");
-  const photo = dyn.photo;
-  photo.visible = t >= 32.3;
-  if (photo.visible) {
-    const placeU = seg(t, 37.5, 39.1);
-    const holdP: [number, number, number] = [ax + 0.42, 2.25, az + 0.68];
-    const deskP: [number, number, number] = [-0.1, 2.28, 3.12];
-    photo.position.set(lerp(holdP[0], deskP[0], placeU), lerp(holdP[1], deskP[1], placeU) + Math.sin(placeU * Math.PI) * 0.25, lerp(holdP[2], deskP[2], placeU));
-    photo.rotation.set(-0.12 * placeU, lerp(0.15, 0, placeU), Math.sin(t * 2.2) * 0.02 * (1 - placeU));
-  }
-  // buku Sinta (kelas) + penggaris Kepala diturunkan saat sadar
-  const [sx, sz] = setPos(t, "sinta");
-  dyn.bookSinta.visible = t >= 32.3 && t < 43.3;
-  dyn.bookSinta.position.set(sx + 0.72, 2.0, sz + 0.5);
-  dyn.bookSinta.rotation.set(-0.3, 0.25, 0.12);
-  const [kx, kz] = setPos(t, "kepala");
-  dyn.rulerKepala.visible = t >= 32.3 && t < 43.3;
-  const rulerDown = seg(t, S[7] + 0.6, S[7] + 1.8);
-  dyn.rulerKepala.position.set(kx - 0.78, lerp(2.15, 1.55, rulerDown), kz + 0.5);
-  dyn.rulerKepala.rotation.z = lerp(0.12, 1.25, rulerDown);
+  // foto/buku/penggaris dipasang di pass genggaman (applyGrips)
   // gerobak: uap naik; sepeda: roda depan berputar tertiup angin
   (dyn.cart.userData.steam as THREE.Mesh[]).forEach((puff, i) => {
     const u = (t * 0.35 + i * 0.17) % 1;
@@ -887,57 +916,12 @@ function applyProps(t: number, idx: number) {
   dyn.terasDoor.rotation.y = -1.7 * seg(t, 56.9, 57.8);
   boardBerani.visible = t >= S[11] - 0.2;
   boardBerani.position.y = lerp(-2.6, 0, seg(t, S[11] + 0.2, S[11] + 1.9));
-  const waterU = seg(t, S[11] + 0.2, S[11] + 0.9) * (1 - seg(t, S[12] - 1.1, S[12] - 0.3));
-  const can = dyn.waterCan;
-  can.visible = t >= 56.9;
-  if (can.visible) {
-    const holdC: [number, number, number] = [sx + 0.55, 2.0, sz + 0.85];
-    const restC: [number, number, number] = [25.2, 0.42, 2.4];
-    can.position.set(lerp(restC[0], holdC[0], waterU), lerp(restC[1], holdC[1], waterU), lerp(restC[2], holdC[2], waterU));
-    can.rotation.z = -0.75 * waterU;
-    const drops = can.userData.drops as THREE.Mesh[];
-    drops.forEach((d, i) => {
-      const pouring = waterU > 0.75;
-      d.visible = pouring;
-      if (!pouring) return;
-      const u = (t * 1.6 + i * 0.13) % 1;
-      d.position.set(can.position.x + 1.15 + u * 0.35, can.position.y - 0.1 - u * 1.15, can.position.z + Math.sin(i * 2.4) * 0.14);
-    });
-    // pot bergeser sedikit terkena siraman/kucing lewat
-    const potU = seg(t, 60.1, 61.0);
-    dyn.movablePot.position.set(29 - 1.6 + potU * 0.4, 0, 2.2 + potU * 0.25);
-    dyn.movablePot.rotation.y = potU * 0.5;
-  }
-  // sapu tangan ayah: rantai aksi jatuh -> diambil -> terbang -> ditangkap -> dikembalikan -> usap tangis
-  const holdPos: [number, number, number] = [ax - 0.68, 2.05, az + 0.55];
-  let hp: [number, number, number] = [...holdPos];
-  let hRot = Math.sin(t * 3.1) * 0.12;
-  const fallU = seg(t, 25.95, 26.75), pickU = seg(t, 27.85, 28.65);
-  if (t >= 25.95 && t < 28.65) {
-    const groundP: [number, number, number] = [-17.15, 0.28, 2.35];
-    const from: [number, number, number] = [-18.68, 2.05, 0.95];
-    const u = pickU > 0 ? pickU : fallU;
-    const a = pickU > 0 ? groundP : from, b = pickU > 0 ? holdPos : groundP;
-    hp = [lerp(a[0], b[0], u) + Math.sin(u * Math.PI * 2) * 0.22, lerp(a[1], b[1], u) + Math.sin(u * Math.PI) * 0.35, lerp(a[2], b[2], u)];
-    hRot = u * 2.4;
-  }
-  const flyU = seg(t, 49.55, 50.85), returnU = seg(t, 52.45, 53.45);
-  if (t >= 49.55 && t < 53.45) {
-    const arkaHand: [number, number, number] = [13.32, 2.15, 0.85];
-    const sintaHand: [number, number, number] = [12.05, 2.75, 0.75];
-    const u = returnU > 0 ? returnU : flyU;
-    const a = returnU > 0 ? sintaHand : arkaHand, b = returnU > 0 ? arkaHand : sintaHand;
-    hp = [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.sin(u * Math.PI) * (returnU > 0 ? 0.35 : 1.15), lerp(a[2], b[2], u) + Math.sin(u * Math.PI * 1.5) * 0.3];
-    hRot = u * 5.2;
-  }
-  const cryRaise = seg(t, S[10] + 1.25, S[10] + 2.1) * (1 - seg(t, S[11] + 1.7, S[11] + 2.6));
-  const facePos: [number, number, number] = [ax - 0.3, 3.05, az + 0.62];
-  hanky.position.set(
-    lerp(hp[0], facePos[0], cryRaise),
-    lerp(hp[1], facePos[1], cryRaise) + Math.sin(t * 2.6) * 0.03,
-    lerp(hp[2], facePos[2], cryRaise),
-  );
-  hanky.rotation.set(-0.25 + cryRaise * 0.3, 0.15, hRot);
+  // pot bergeser sedikit terkena siraman/kucing lewat (collider ikut)
+  const potU = seg(t, 60.1, 61.0);
+  dyn.movablePot.position.set(29 - 1.6 + potU * 0.4, 0, 2.2 + potU * 0.25);
+  dyn.movablePot.rotation.y = potU * 0.5;
+  // penyiram + tetes air dipasang di pass genggaman (applyGrips)
+  // sapu tangan dipasang di pass genggaman (applyGrips)
   // air mata hanya sebentar di puncak (baris 10-11 awal)
   const cryAge = t >= S[10] + 1.1 && t < S[11] + 1.6 ? t - S[10] - 1.1 : -1;
   tears.update(cryAge >= 0 ? "cry" : "sad", Math.max(0, cryAge));
@@ -951,32 +935,132 @@ function applyProps(t: number, idx: number) {
     p.rotation.set(t * 1.8 + i, t * 1.3 + i * 2, i);
   });
 }
+const LEAD = 17 / 90; // kompensasi lag pegas: target di depan searah gerak
 function place(a: Actor, x: number, z: number, ry: number, pose: Pose) {
   const jump = Math.hypot(x - a.body.pos.x, z - a.body.pos.z);
   if (!a.placed || jump > 3.2) { a.body.pos.x = x; a.body.pos.z = z; a.body.vel.x = 0; a.body.vel.z = 0; a.body.y = 0; a.body.vy = 0; }
-  a.body.target = { x, z: z + a.boost }; a.body.hopHeight = 0;
+  a.body.target = { x: x + a.vx * LEAD, z: z + a.vz * LEAD + a.boost }; a.body.hopHeight = 0;
   a.ry = ry; a.pose = pose; a.placed = true; a.walking = false; a.c.root.visible = true;
 }
 function placeWalk(a: Actor, x: number, z: number, ry: number, arms: "swing" | "hold" = "swing") {
+  // TIDAK teleport tiap frame: kapsul fisika berjalan ke target,
+  // tabrakan memantul, kaki fase dari jarak nyata badan.
   place(a, x, z, ry, base()); a.walking = true; a.walk.arms = arms;
-  a.body.pos.x = x; a.body.pos.z = z;
 }
-function buildStatics(): StaticCollider[] {
-  return [
-    { kind: "box", minX: -28, maxX: -8, minZ: -14.5, maxZ: -9.4, top: 12 },
-    { kind: "box", minX: -10, maxX: 8, minZ: -9, maxZ: -7.8, top: 11 },
-    { kind: "box", minX: 5, maxX: 23, minZ: -14.5, maxZ: -6.4, top: 12 },
-    { kind: "box", minX: 20, maxX: 38, minZ: -9, maxZ: -7.8, top: 11 },
+// Collider SEMUA properti latar (anti-tembus): bangunan/dinding/
+// meja = AABB, tiang/pot/pohon/kursi = lingkaran, pintu/sepeda/
+// gerobak sisi = segmen. top = tinggi permukaan (badan di atasnya
+// tidak ditabrak). Pintu/kursi/pot bergerak mengikuti objeknya.
+function buildStatics(t: number): StaticCollider[] {
+  const boxC = (cx: number, cz: number, w: number, d: number, top?: number): StaticCollider =>
+    ({ kind: "box", minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2, top });
+  const circ = (x: number, z: number, radius: number, top?: number): StaticCollider =>
+    ({ kind: "circle", x, z, radius, top });
+  const segC = (ax: number, az: number, bx: number, bz: number, radius: number): StaticCollider =>
+    ({ kind: "segment", ax, az, bx, bz, radius });
+  const doorSeg = (hinge: THREE.Group, len: number): StaticCollider => {
+    const th = hinge.rotation.y;
+    return segC(hinge.position.x, hinge.position.z,
+      hinge.position.x + Math.cos(th) * len, hinge.position.z - Math.sin(th) * len, 0.18);
+  };
+  const list: StaticCollider[] = [
+    // pohon-pohon jalan
+    circ(-30, -3.4, 0.42), circ(-8.5, -3.2, 0.37), circ(8.2, -3.4, 0.39),
+    circ(21.5, -3.2, 0.4), circ(42, -2, 0.44),
+    // latar 1 lapangan: gedung, tiang bendera, podium, papan, pot, tas
+    boxC(-18, -13.5, 20, 8, 12), boxC(-33, -11, 9, 8, 10), boxC(-3, -11, 9, 8, 10),
+    circ(-13.4, -4.6, 0.95, 1.0), circ(-13.4, -4.6, 0.2),
+    boxC(-20.1, 1.9, 1.7, 1.3, 1.66),
+    circ(-24.2, -3.6, 0.2),
+    circ(-26.6, 1.8, 0.62, 1.0), circ(-9.4, 1.8, 0.62, 1.0),
+    circ(-22.6, 3.1, 0.46, 1.0), circ(-21.65, 3.1, 0.46, 1.0), circ(-20.7, 3.1, 0.46, 1.0),
+    // latar 2 kelas: dinding, pintu, meja, kursi, pot
+    boxC(-1, -6.7, 18, 0.5, 11),
+    doorSeg(dyn.classDoor, 2.7),
+    boxC(-6.6, -2.2, 3.2, 1.5, 1.48), boxC(4.8, -2.2, 3.2, 1.5, 1.48),
+    boxC(-1, 3.4, 3.6, 1.6, 1.53),
+    circ(dyn.classChair.position.x, dyn.classChair.position.z, 0.62, 1.05),
+    circ(4.8, -3.6, 0.62, 1.05),
+    circ(-8.8, 0.6, 0.62, 1.0), circ(6.8, 0.6, 0.62, 1.0),
+    // latar 3 jalan: gedung, pohon, meja/kursi, gerobak, sepeda, tas, pot, lampu
+    boxC(6.5, -10.5, 10, 8, 11), boxC(21.5, -10.5, 10, 8, 12),
+    circ(7.2, -4.6, 0.44), circ(20.8, -4.6, 0.39),
+    boxC(8.6, -2.4, 2.6, 1.4, 1.43), circ(8.6, -3.8, 0.62, 1.05),
+    boxC(7.6, -0.6, 2.9, 1.7, 2.25),
+    segC(20.2 - Math.cos(-0.35) * 1.3, -2.6 + Math.sin(-0.35) * 1.3,
+         20.2 + Math.cos(-0.35) * 1.3, -2.6 - Math.sin(-0.35) * 1.3, 0.38),
+    circ(18.6, 2.9, 0.46, 1.0),
+    circ(6.4, 1.4, 0.62, 1.0), circ(21.6, 1.4, 0.62, 1.0),
+    circ(10, -3.8, 0.18), circ(18, -3.8, 0.18),
+    // latar 4 teras: dinding, pintu, tiang teras, kursi, meja, pot
+    boxC(29, -6.2, 17, 0.5, 11),
+    doorSeg(dyn.terasDoor, 2.7),
+    circ(20.8, -2.2, 0.42), circ(37.2, -2.2, 0.42),
+    circ(24.4, 0.6, 0.62, 1.05), circ(33.6, 0.6, 0.62, 1.05),
+    boxC(34.8, 2.4, 2.4, 1.3, 1.43),
+    circ(21.8, -1.6, 0.62, 1.0), circ(36.2, -1.6, 0.62, 1.0),
+    circ(dyn.movablePot.position.x, dyn.movablePot.position.z, 0.62, 1.0),
   ];
+  if (boardBerani.visible) { // tiang papan BERANI saat terangkat
+    list.push(circ(26.4, -4.2, 0.2), circ(31.6, -4.2, 0.2));
+  }
+  return list;
 }
 let prevT = -1;
+let worstPen = -Infinity; // penetrasi maksimum sesudah resolusi (QA)
 function applyPhysics(t: number) {
   const frameDt = prevT < 0 || t <= prevT || t - prevT > 0.2 ? 1 / 24 : t - prevT; prevT = t;
-  if (!simInit || t < simTime - 0.001) { simTime = Math.max(0, t - 1 / 24); simInit = true; }
-  world.bodies = allActors.filter(a => a.placed && a.c.root.visible).map(a => a.body);
-  world.setStatics(buildStatics());
+  const snap = !simInit || t < simTime - 0.001;
+  if (snap) { simTime = Math.max(0, t - 1 / 24); simInit = true; }
+  // target murid + kucing; potong adegan/shard baru = snap ke target
+  for (const st of students) {
+    const b = st.body!;
+    const jump = Math.hypot(st.tx - b.pos.x, st.tz - b.pos.z);
+    if (snap || jump > 1.6) { b.pos.x = st.tx; b.pos.z = st.tz; b.vel.x = 0; b.vel.z = 0; b.y = 0; b.vy = 0; }
+    const vx = st.vx, vz = st.vz;
+    const lead = Math.hypot(vx, vz) > 6 ? 0 : LEAD;
+    b.target = { x: st.tx + vx * lead, z: st.tz + vz * lead };
+    b.hopHeight = 0;
+  }
+  const catOn = dyn.cat.visible;
+  if (catOn) {
+    const jump = Math.hypot(catTx - catBody.pos.x, catTz - catBody.pos.z);
+    if (snap || jump > 1.6) { catBody.pos.x = catTx; catBody.pos.z = catTz; catBody.vel.x = 0; catBody.vel.z = 0; }
+    const vx = (catTx - catPrevTx) / frameDt, vz = (catTz - catPrevTz) / frameDt;
+    const lead = Math.hypot(vx, vz) > 6 ? 0 : LEAD;
+    catBody.target = { x: catTx + vx * lead, z: catTz + vz * lead };
+  }
+  catPrevTx = catTx; catPrevTz = catTz;
+  if (snap) for (const a of allActors) if (a.body.target) {
+    a.body.pos.x = a.body.target.x - a.vx * LEAD; a.body.pos.z = a.body.target.z - a.vz * LEAD;
+    a.body.vel.x = 0; a.body.vel.z = 0;
+  }
+  world.bodies = [
+    ...allActors.filter(a => a.placed && a.c.root.visible).map(a => a.body),
+    ...students.map(st => st.body!),
+    ...(catOn ? [catBody] : []),
+  ];
+  world.setStatics(buildStatics(t));
   const dt = 1 / 120;
   while (simTime < t - 1e-9) { const h = Math.min(dt, t - simTime); world.step(h); simTime += h; }
+  const penNow = world.maxPenetration();
+  if (penNow > worstPen) {
+    worstPen = penNow;
+    let label = "";
+    for (let i = 0; i < world.bodies.length; i++)
+      for (let j = i + 1; j < world.bodies.length; j++) {
+        const a = world.bodies[i], b = world.bodies[j];
+        const pen = a.radius + b.radius - Math.hypot(b.pos.x - a.pos.x, b.pos.z - a.pos.z);
+        if (Math.abs(pen - penNow) < 1e-6) label = `${a.id} vs ${b.id}`;
+      }
+    (window as any).__physWorst = { t, pen: penNow, label: label || "vs statis" };
+  }
+  (window as any).__physStats = { maxPenetration: worstPen, collisions: world.collisions, bodies: world.bodies.length, statics: world.statics.length, worst: (window as any).__physWorst };
+  // posisi akhir murid + kucing dari kapsul fisika
+  for (const st of students)
+    st.c.root.position.set(st.body!.pos.x, st.body!.y + st.bob * 0.6, st.body!.pos.z);
+  if (catOn) dyn.cat.position.set(catBody.pos.x,
+    Math.abs(Math.sin(t * 9)) * (t < 63.2 ? 0.05 : 0.012), catBody.pos.z);
   for (const a of allActors) {
     if (!a.placed) { a.blob.visible = false; continue; }
     a.c.root.position.set(a.body.pos.x, a.body.y, a.body.pos.z);
@@ -1015,6 +1099,137 @@ function applyPhysics(t: number) {
     a.placed = false;
   }
 }
+// ---------- pass GENGGAMAN: benda mengikuti tangan asli ----------
+// Dipanggil SESUDAH pose+fisika, jadi tangan yang terlihat di
+// frame adalah tangan yang memegang benda: permukaan benda pas
+// di permukaan tangan, jari membungkus sisi depan, tidak ada
+// offset tetap yang melayang/menembus saat badan bergeser.
+function applyGrips(t: number) {
+  const S = STARTS;
+  const fwdOf = (ry: number): [number, number] => [Math.sin(ry), Math.cos(ry)];
+  // nampan bendera: dua tangan di bawah tepi depan nampan
+  {
+    const st = studentByRole("nampan");
+    const hl = handWorld(st.c, "L"), hr = handWorld(st.c, "R");
+    const [fx, fz] = fwdOf(st.ry);
+    dyn.tray.position.set((hl.x + hr.x) / 2 - fx * 0.18,
+      (hl.y + hr.y) / 2 + 0.16 * st.scale + 0.05,
+      (hl.z + hr.z) / 2 - fz * 0.18);
+    dyn.tray.rotation.set(0, st.ry, Math.sin(t * 2.1 + st.phase) * 0.035);
+  }
+  // tas Arka: pembully menggenggam handle dua tangan, lalu meletakkan
+  {
+    const st = studentByRole("pembully");
+    const bag = dyn.bullyBag;
+    bag.visible = t >= S[11];
+    if (bag.visible) {
+      const hl = handWorld(st.c, "L"), hr = handWorld(st.c, "R");
+      const [fx, fz] = fwdOf(st.ry);
+      const hold: [number, number, number] = [(hl.x + hr.x) / 2 + fx * 0.1,
+        (hl.y + hr.y) / 2 - 0.72, (hl.z + hr.z) / 2 + fz * 0.1];
+      const rest: [number, number, number] = [28.15, 0.52, 2.35];
+      const u = seg(t, 61.4, 61.95); // diletakkan, gravitasi menurunkannya
+      bag.position.set(lerp(hold[0], rest[0], u),
+        lerp(hold[1], rest[1], u) - Math.sin(u * Math.PI) * 0.06,
+        lerp(hold[2], rest[2], u));
+      bag.rotation.y = lerp(st.ry, 0.25, u);
+    }
+  }
+  // foto ayah: dua tangan Arka di tepi bawah, lalu diletakkan di meja
+  {
+    const photo = dyn.photo;
+    photo.visible = t >= 32.3;
+    if (photo.visible) {
+      const hl = handWorld(arka.c, "L"), hr = handWorld(arka.c, "R");
+      const ry = arka.ryDisp ?? 0; const [fx, fz] = fwdOf(ry);
+      const hold: [number, number, number] = [(hl.x + hr.x) / 2 + fx * 0.14,
+        (hl.y + hr.y) / 2 + 0.66, (hl.z + hr.z) / 2 + fz * 0.14];
+      const desk: [number, number, number] = [-0.1, 2.26, 3.12]; // alas foto pas di permukaan meja
+      const u = seg(t, 37.5, 39.1);
+      photo.position.set(lerp(hold[0], desk[0], u),
+        lerp(hold[1], desk[1], u) + Math.sin(u * Math.PI) * 0.22,
+        lerp(hold[2], desk[2], u));
+      photo.rotation.set(-0.12 * u, ry * (1 - u), Math.sin(t * 2.2) * 0.02 * (1 - u));
+    }
+  }
+  // buku Sinta di tangan kanan; penggaris Kepala di tangan kanan
+  {
+    const ry = sinta.ryDisp ?? 0; const [fx, fz] = fwdOf(ry);
+    const h = handWorld(sinta.c, "R");
+    dyn.bookSinta.visible = t >= 32.3 && t < 43.3;
+    dyn.bookSinta.position.set(h.x + fx * 0.18, h.y + 0.34, h.z + fz * 0.18);
+    dyn.bookSinta.rotation.set(-0.3, ry + 0.2, 0.1);
+  }
+  {
+    const ry = kepala.ryDisp ?? 0; const [fx, fz] = fwdOf(ry);
+    const h = handWorld(kepala.c, "R");
+    dyn.rulerKepala.visible = t >= 32.3 && t < 43.3;
+    const down = seg(t, S[7] + 0.6, S[7] + 1.8);
+    dyn.rulerKepala.position.set(h.x + fx * 0.1, h.y + 0.28, h.z + fz * 0.1);
+    dyn.rulerKepala.rotation.set(0, ry, lerp(0.12, 1.25, down));
+  }
+  // penyiram tanaman: handle di tangan kanan Sinta, miring saat menyiram
+  {
+    const can = dyn.waterCan;
+    can.visible = t >= 56.9;
+    if (can.visible) {
+      const waterU = seg(t, S[11] + 0.2, S[11] + 0.9) * (1 - seg(t, S[12] - 1.1, S[12] - 0.3));
+      const ry = sinta.ryDisp ?? 0; const [fx, fz] = fwdOf(ry);
+      const h = handWorld(sinta.c, "R");
+      const hold: [number, number, number] = [h.x + fx * 0.12, h.y - 0.72, h.z + fz * 0.12];
+      const rest: [number, number, number] = [25.2, 0.42, 2.4];
+      can.position.set(lerp(rest[0], hold[0], waterU), lerp(rest[1], hold[1], waterU),
+        lerp(rest[2], hold[2], waterU));
+      can.rotation.set(0, ry * waterU, -0.75 * waterU);
+      const drops = can.userData.drops as THREE.Mesh[];
+      drops.forEach((d, i) => {
+        const pouring = waterU > 0.75;
+        d.visible = pouring;
+        if (!pouring) return;
+        const u = (t * 1.6 + i * 0.13) % 1;
+        // tetes jatuh dari ujung corong dengan gravitasi (makin cepat)
+        d.position.set(can.position.x + 0.95 + u * 0.4,
+          can.position.y - 0.15 - u * u * 1.25, can.position.z + Math.sin(i * 2.4) * 0.14);
+      });
+    }
+  }
+  // sapu tangan ayah: digenggam tangan kiri Arka; jatuh (gravitasi)
+  // -> diambil -> terbang tertiup angin -> ditangkap Sinta ->
+  // dikembalikan -> usap tangis (tangan naik, kain ikut ke wajah)
+  {
+    const ry = arka.ryDisp ?? 0; const [fx, fz] = fwdOf(ry);
+    const h = handWorld(arka.c, "L");
+    const held: [number, number, number] = [h.x + fx * 0.1, h.y - 0.34, h.z + fz * 0.1];
+    let hp: [number, number, number] = [...held];
+    let hRot = Math.sin(t * 3.1) * 0.12;
+    const fallU = seg(t, 25.95, 26.75), pickU = seg(t, 27.85, 28.65);
+    if (t >= 25.95 && t < 28.65) {
+      const groundP: [number, number, number] = [-17.15, 0.3, 2.35]; // kain tergeletak di tanah
+      const from: [number, number, number] = [-18.68, 2.0, 1.1];
+      const u = pickU > 0 ? pickU : fallU;
+      const a = pickU > 0 ? groundP : from, b = pickU > 0 ? held : groundP;
+      const grav = pickU > 0 ? Math.sin(u * Math.PI) * 0.3 : -u * u * 0.35; // jatuh makin cepat
+      hp = [lerp(a[0], b[0], u) + Math.sin(u * Math.PI * 2) * 0.2,
+        lerp(a[1], b[1], u) + grav, lerp(a[2], b[2], u)];
+      if (t >= 26.75 && t < 27.85) hp = [...groundP];
+      hRot = u * 2.4;
+    }
+    const flyU = seg(t, 49.55, 50.85), returnU = seg(t, 52.45, 53.45);
+    if (t >= 49.55 && t < 53.45) {
+      const sh = handWorld(sinta.c, "R");
+      const sintaHand: [number, number, number] = [sh.x, sh.y - 0.2, sh.z + 0.1];
+      const arkaHand: [number, number, number] = [13.32, 2.1, 0.95];
+      const u = returnU > 0 ? returnU : flyU;
+      const a = returnU > 0 ? sintaHand : arkaHand, b = returnU > 0 ? arkaHand : sintaHand;
+      hp = [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.sin(u * Math.PI) * (returnU > 0 ? 0.35 : 1.15),
+        lerp(a[2], b[2], u) + Math.sin(u * Math.PI * 1.5) * 0.3];
+      hRot = u * 5.2;
+    }
+    hanky.position.set(hp[0], hp[1], hp[2]);
+    hanky.rotation.set(-0.25, ry + 0.15, hRot);
+  }
+}
+
 // pose penjiwaan baper: ditahan, kecil, lalu lega
 const salutePose = P({ armR: [-2.55, 0.25, -2.35], armL: [-0.75, 0.3, -1.25], torso: [0.03, 0, 0], head: [-0.06, 0, 0] });
 const clutchPose = P({ armL: [-0.8, 0.35, -1.35], armR: [-0.55, 0.3, -1.1], torso: [0.1, 0, 0], head: [0.2, 0, 0.06] });
@@ -1191,7 +1406,8 @@ function update(t: number) {
     const [x, z] = setPos(t, k);
     const [nx, nz] = setPos(Math.min(74.9, t + 0.15), k);
     const speed = Math.hypot(nx - x, nz - z) / 0.15;
-    const walk = speed > 0.55; // aksi bergerak nyata di dalam adegan
+    a.vx = (nx - x) / 0.15; a.vz = (nz - z) / 0.15;
+    const walk = speed > 0.32; // berpindah = jalan manusia, bukan diseret
     const other = k === "kepala" ? "arka" : k === "arka" ? "sinta" : "arka";
     const [ox, oz] = setPos(t, other);
     const ryFace = faceTo(x, z, ox, oz);
@@ -1257,10 +1473,12 @@ function update(t: number) {
     const fr = a.rig.update(t, { gx: Math.max(-1, Math.min(1, a.eyeYaw * 1.6 + gz.gx)), gy: gz.gy + bt.lift * 0.1 }, speaking);
     a.cheek = fr.cheek; a.breath = fr.breath; a.headTilt = fr.headTilt; a.hairSway = fr.hairSway;
     a.c.drawFace(fr.face);
-    if (walk) placeWalk(a, x, z, ry, k === "arka" && idx === 6 ? "hold" : "swing");
+    if (walk) placeWalk(a, x, z, ry,
+      (k === "arka" && idx === 6) || (k === "sinta" && idx === 11) ? "hold" : "swing");
     else place(a, x, z, ry, pose);
   }
   applyPhysics(t);
+  applyGrips(t); // benda pas di tangan asli sesudah pose+fisika
   // ---------- kamera sinematik pembicara dari depan ----------
   const S = STARTS;
   const CIN: CamKey[] = [

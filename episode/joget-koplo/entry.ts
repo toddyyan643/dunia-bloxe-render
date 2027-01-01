@@ -402,7 +402,7 @@ const PASAR = -48, WARUNG = -24, JALAN = 0, TERAS = 24, PANGGUNG = 48;
   }
   potFlowers(PASAR - 9.6, 2.0); potFlowers(PASAR + 9.6, 2.0);
   // MURAL RPL STUDIO awal: dinding gedung pasar di atas lapak
-  muralWall(PASAR - 5.2, 8.7, -9.42, 7.6);
+  muralWall(PASAR - 5.2, 8.7, -9.24, 7.6);
   // penjual di balik lapak + teman/pembeli ikut joget baju beda semua
   bg(PASAR - 6.8, -5.3, "penjual", true); bg(PASAR + 6.8, -5.3, "penjual", false);
   bg(PASAR - 7.6, 0.8, "joget"); bg(PASAR - 4.9, 2.6, "joget");
@@ -790,7 +790,7 @@ function applyProps(t: number, idx: number) {
   [dyn.bird, dyn.bird2, dyn.bird3].forEach((b, bi) => {
     b.visible = birdOn; if (!birdOn) return;
     b.position.set(bp[0] - bi * 2.1, bp[1] + bi * 0.85, bp[2] - bi * 0.9);
-    b.rotation.y = Math.PI / 2 - 0.18; b.rotation.z = Math.sin(t * 2.2 + bi) * 0.08;
+    b.rotation.y = 0.3; b.rotation.z = Math.sin(t * 2.2 + bi) * 0.08;
     (b.userData.wings as THREE.Group[]).forEach((w, wi) => {
       w.rotation.x = (wi === 0 ? -1 : 1) * Math.sin(t * 11 + bi * 1.3) * 0.75;
     });
@@ -1113,7 +1113,7 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
   const shots: [number, number, [number, number, number], [number, number, number]][] = [
     [0, 1.6, [PASAR, 3.8, 9.2], [PASAR, 2.5, 0.8]],                       // hook close joget langsung
     [1.6, 3.6, [PASAR, 4.8, 13.4], [PASAR, 2.3, 0.2]],                   // pull-back wide pasar+teman joget
-    [5.6, 6.9, [PASAR - 5.2, 7.4, 2.2], [PASAR - 5.2, 8.55, -9.4]],       // sorot mural RPL STUDIO tembok pasar (awal)
+    [5.6, 6.9, [PASAR - 5.2, 6.9, 3.4], [PASAR - 5.2, 8.45, -9.2]],       // sorot mural RPL STUDIO tembok pasar (awal)
     [14.6, 17.8, [PASAR, 4.6, 12.6], [PASAR, 2.3, 0.6]],                 // pembeli/teman joget bersama
     [20.4, 22.4, [WARUNG, 3.1, 6.6], [WARUNG, 1.9, 1.2]],                // insert makan piring+sendok+gelas
     [34.2, 38.2, [jx + 1.2, 3.7, jz + 8.6], [jx, 2.3, jz]],              // tracking joget sambil jalan

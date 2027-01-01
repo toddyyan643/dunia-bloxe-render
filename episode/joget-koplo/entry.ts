@@ -401,9 +401,8 @@ const PASAR = -48, WARUNG = -24, JALAN = 0, TERAS = 24, PANGGUNG = 48;
     flag.rotation.z = Math.sin(i * 2.1) * 0.18;
   }
   potFlowers(PASAR - 9.6, 2.0); potFlowers(PASAR + 9.6, 2.0);
-  // MURAL RPL STUDIO awal: tembok pasar kiri belakang lapak
-  put(scene, box(7.6, 5.4, 0.4, "#e6ecef"), PASAR - 8.6, 2.7, -7.0); boxC(PASAR - 8.6, -7.0, 7.6, 0.5, 5.4);
-  muralWall(PASAR - 8.6, 3.3, -6.75, 6.8);
+  // MURAL RPL STUDIO awal: dinding gedung pasar di atas lapak
+  muralWall(PASAR - 5.2, 8.7, -9.42, 7.6);
   // penjual di balik lapak + teman/pembeli ikut joget baju beda semua
   bg(PASAR - 6.8, -5.3, "penjual", true); bg(PASAR + 6.8, -5.3, "penjual", false);
   bg(PASAR - 7.6, 0.8, "joget"); bg(PASAR - 4.9, 2.6, "joget");
@@ -428,7 +427,7 @@ const PASAR = -48, WARUNG = -24, JALAN = 0, TERAS = 24, PANGGUNG = 48;
   // meja utama trio + bangku panjang + piring nasi berkurang + gelas + kerupuk
   mejaKayu(WARUNG, 2.0, 5.4, 1.5, 1.25);
   put(scene, box(5.4, 0.16, 0.9, "#7a4a22"), WARUNG, 0.92, 0.55);
-  boxC(WARUNG, -0.05, 5.4, 0.24, 1.05);
+  boxC(WARUNG, -0.38, 5.4, 0.24, 1.05);
   for (const dx of [-1.7, 0, 1.7]) {
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.38, 0.12, 16), mat("#ffffff", 0.5));
     put(scene, plate, WARUNG + dx, 1.4, 1.85);
@@ -536,7 +535,7 @@ const PASAR = -48, WARUNG = -24, JALAN = 0, TERAS = 24, PANGGUNG = 48;
   building(PANGGUNG - 13, -11, 9, 10, "#e0e8eb", "#2563d8");
   building(PANGGUNG + 13, -11, 9, 10, "#eadfc9", "#1e9e5a");
   // panggung rendah + backdrop + banner
-  put(scene, box(13, 0.55, 5.2, "#8a5a2b"), PANGGUNG, 0.28, -2.6); boxC(PANGGUNG, -2.6, 13, 5.2, 0.55);
+  put(scene, box(13, 0.55, 5.2, "#8a5a2b"), PANGGUNG, 0.28, -2.6); boxC(PANGGUNG, -2.6, 13, 5.2, 0.5);
   put(scene, box(14, 7.6, 0.4, "#2e3a52"), PANGGUNG, 4.35, -5.6); boxC(PANGGUNG, -5.6, 14, 0.5, 8.2);
   put(scene, signBoard("PANGGUNG KAMPUNG", 10, "#6a2fb8"), PANGGUNG, 7.3, -5.35);
   for (const sx of [-6.6, 6.6]) { put(scene, box(0.24, 7.6, 0.24, "#6b4a33"), PANGGUNG + sx, 3.8, -5.2); circC(PANGGUNG + sx, -5.2, 0.22); }
@@ -590,8 +589,8 @@ const PASAR = -48, WARUNG = -24, JALAN = 0, TERAS = 24, PANGGUNG = 48;
   // teman-teman finale ikut joget: baju model/warna/corak beda semua
   const FRIEND_OUTFITS = ["B014", "B067", "B098", "B137", "B172", "B221", "B254", "B368"];
   const friendPos: [number, number][] = [
-    [-7.4, 1.4], [-5.0, 3.4], [-2.6, 4.6], [2.6, 4.6],
-    [5.0, 3.4], [7.4, 1.4], [-7.8, 4.4], [7.8, 4.4],
+    [-8.2, 0.8], [-6.2, 2.8], [-4.2, 0.6], [4.2, 0.6],
+    [6.2, 2.8], [8.2, 0.8], [-8.6, 3.6], [8.6, 3.6],
   ];
   friendPos.forEach(([dx, z], i) => bg(PANGGUNG + dx, z, "teman", i % 2 === 1, FRIEND_OUTFITS[i], 1.02));
 }
@@ -611,11 +610,11 @@ interface Actor {
 const world = new PhysicsWorld({ gravity: -9.8, restitution: 0.38, friction: 0.8, springK: 90, springC: 17, maxSpeed: 8 });
 let simTime = 0, simInit = false;
 const allActors: Actor[] = [];
-function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string | null, scale: number, skin = SKIN_PEACH): Actor {
+function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string | null, scale: number, skin = SKIN_PEACH, shirtCol = "#f1eee6"): Actor {
   const style = hairStyleByCode(hairCode);
   const hairGroup = new THREE.Group();
   const c = new Character(kind, {
-    skin, shirt: "#f1eee6", pants: "#3a3f4a", brow: style.brow,
+    skin, shirt: shirtCol, pants: "#3a3f4a", brow: style.brow,
     hair: (h) => { buildHairStyle(hairGroup, style); h.add(hairGroup); },
   });
   if (outfitCode) applyOutfit(c, outfitByCode(outfitCode));
@@ -635,7 +634,7 @@ function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string | nul
 }
 const joko = actor("ours", "H149", "B052", 0.98, "#d99a68");
 const wulan = actor("girl", "H131", "B183", 0.94, "#f2b98c");
-const bagas = actor("ours", "H138", null, 1.06, "#c97e52"); // DJ singlet custom di bawah
+const bagas = actor("ours", "H138", null, 1.06, "#c97e52", "#c97e52"); // shirt=kulit: bahu singlet telanjang // DJ singlet custom di bawah
 joko.holdArm = null; wulan.holdArm = "L"; bagas.holdArm = "L";
 
 // DJ Bagas: singlet tanpa lengan (lengan kulit telanjang) + celana +
@@ -646,11 +645,11 @@ const necklaceSparkles: THREE.Mesh[] = [];
 {
   const c = bagas.c;
   // singlet: badan ungu motif bintang sederhana + lis emas, bahu terbuka
-  put(c.torso, box(1.3, 1.24, 0.74, "#6a2fb8", 0.15), 0, 0.64, 0);
-  put(c.torso, box(1.32, 0.16, 0.76, "#f2c14e", 0.04), 0, 0.1, 0);       // lis bawah
-  put(c.torso, box(0.62, 0.12, 0.06, "#f2c14e", 0.02), 0, 1.22, 0.38);  // kerah singlet
+  put(c.torso, box(1.3, 1.24, 0.84, "#6a2fb8", 0.15), 0, 0.64, 0);
+  put(c.torso, box(1.32, 0.16, 0.86, "#f2c14e", 0.04), 0, 0.1, 0);       // lis bawah
+  put(c.torso, box(0.62, 0.12, 0.06, "#f2c14e", 0.02), 0, 1.22, 0.43);  // kerah singlet
   for (const [sx, sy] of [[-0.38, 0.95], [0.34, 0.78], [-0.2, 0.45], [0.42, 0.32]] as const)
-    put(c.torso, box(0.2, 0.2, 0.05, "#f2c14e", 0.02), sx, sy, 0.39).rotation.z = 0.6; // bintang
+    put(c.torso, box(0.2, 0.2, 0.05, "#f2c14e", 0.02), sx, sy, 0.44).rotation.z = 0.6; // bintang
   for (const sd of [-1, 1]) // tali bahu singlet sempit, lengan bebas
     put(c.torso, box(0.3, 0.34, 0.6, "#6a2fb8", 0.08), sd * 0.5, 1.22, 0);
   // celana + sepatu
@@ -901,7 +900,7 @@ const LEAD = 17 / 90;
 function place(a: Actor, x: number, z: number, ry: number, pose: Pose, yOff = 0, dancing = false) {
   const jump = Math.hypot(x - a.body.pos.x, z - a.body.pos.z);
   if (!a.placed || jump > 3.2) { a.body.pos.x = x; a.body.pos.z = z; a.body.vel.x = 0; a.body.vel.z = 0; }
-  a.body.y = yOff; a.body.vy = 0;
+  a.body.y = yOff + 0.03; a.body.vy = 0;
   a.body.target = { x: x + a.vx * LEAD, z: z + a.vz * LEAD }; a.body.hopHeight = 0;
   a.ry = ry; a.pose = pose; a.placed = true; a.walking = false; a.c.root.visible = true; a.yOff = yOff;
   a.dancing = dancing;
@@ -1114,15 +1113,15 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
   const shots: [number, number, [number, number, number], [number, number, number]][] = [
     [0, 1.6, [PASAR, 3.8, 9.2], [PASAR, 2.5, 0.8]],                       // hook close joget langsung
     [1.6, 3.6, [PASAR, 4.8, 13.4], [PASAR, 2.3, 0.2]],                   // pull-back wide pasar+teman joget
-    [5.6, 6.9, [PASAR - 8.4, 3.6, 2.8], [PASAR - 8.6, 3.25, -6.7]],       // sorot mural RPL STUDIO tembok pasar (awal)
+    [5.6, 6.9, [PASAR - 5.2, 7.4, 2.2], [PASAR - 5.2, 8.55, -9.4]],       // sorot mural RPL STUDIO tembok pasar (awal)
     [14.6, 17.8, [PASAR, 4.6, 12.6], [PASAR, 2.3, 0.6]],                 // pembeli/teman joget bersama
     [20.4, 22.4, [WARUNG, 3.1, 6.6], [WARUNG, 1.9, 1.2]],                // insert makan piring+sendok+gelas
     [34.2, 38.2, [jx + 1.2, 3.7, jz + 8.6], [jx, 2.3, jz]],              // tracking joget sambil jalan
     [38.4, 40.2, [JALAN - 1, 9.5, 15.5], [JALAN, 1.8, 0.4]],             // drone sebentar jalan kampung
-    [42.9, 44.6, [bp[0] - 0.8, bp[1] - 1.6, bp[2] + 9.4], bp],           // burung disorot, tokoh mendongak
+    [42.9, 44.6, [bp[0] - 1.2, bp[1] - 2.6, bp[2] + 13.5], bp],           // burung disorot, tokoh mendongak
     [46.8, 49.6, [jx + 2.6, 3.9, jz + 8.2], [jx, 2.3, jz]],              // tracking samping sebentar
-    [53.4, 55.2, [TERAS + 2.6, 3.4, 7.6], [TERAS + 3.4, 2.6, 1.6]],      // insert TV joget + trio nonton
-    [56.9, 58.7, [cp[0] + 2.2, 2.2, cp[2] + 5.2], [cp[0] - 0.4, 1.0, cp[2]]], // kucing masuk disorot
+    [53.4, 55.2, [TERAS + 0.8, 3.7, 10.2], [TERAS + 2.4, 2.6, 1.2]],      // insert TV joget + trio nonton
+    [56.9, 58.7, [cp[0] - 2.8, 2.3, cp[2] + 5.6], [cp[0] - 0.2, 1.0, cp[2]]], // kucing masuk disorot
     [58.9, 60.3, [TERAS + 4.7, 5.2, 3.6], [TERAS + 4.9, 6.3, -5.9]],      // sorot mural RPL STUDIO tembok teras (tengah)
     [61.4, 63.3, [TERAS + 1.5, 4.6, 12.4], [TERAS + 1.0, 3.4, -3]],      // senja sebentar + teras
     [69.2, 70.5, [PANGGUNG, 4.4, 10.8], [PANGGUNG, 2.9, -2.2]],          // DJ wide turntable+lampu
@@ -1247,6 +1246,12 @@ function update(t: number) {
   camera.lookAt(camL[0], camL[1], camL[2]);
   const [spx, spz] = setPos(t, speaker);
   (window as any).focusPoint = shot ? camL : [spx, 2.3, spz];
+  (window as any).__actors = allActors.map(a => ({
+    x: a.c.root.position.x, y: a.c.root.position.y, z: a.c.root.position.z,
+    sx: a.c.root.scale.x, sy: a.c.root.scale.y, ry: a.c.root.rotation.y,
+    hipY: a.c.hips.position.y, torso: [...a.c.torso.rotation.toArray()],
+    head: [...a.c.head.rotation.toArray()], bodyY: a.body.y,
+  }));
   return BIG[idx];
 }
 

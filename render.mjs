@@ -13,7 +13,7 @@ import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const FPS = 24, DUR = 75, TOTAL = FPS * DUR;
+const FPS = 24, TOTAL = Number(process.env.FRAME_TOTAL || FPS * 75), DUR = TOTAL / FPS;
 const total = Math.min(TOTAL, Number(process.argv[2] ?? TOTAL));
 const frameStart = Math.max(0, Math.min(TOTAL, Number(process.env.FRAME_START ?? 0)));
 const frameEnd = Math.max(frameStart, Math.min(TOTAL, Number(process.env.FRAME_END ?? total)));

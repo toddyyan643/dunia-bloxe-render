@@ -280,12 +280,12 @@ function flagPole(x: number, z: number, hgt: number, s = 1) {
   flagRed.position.set(1.7 * s, 0.43 * s, 0); flag.add(flagRed);
   flagWhite = new THREE.Mesh(geo.clone(), new THREE.MeshStandardMaterial({ color: "#f2efe6", side: THREE.DoubleSide, roughness: 0.7 }));
   flagWhite.position.set(1.7 * s, -0.43 * s, 0); flag.add(flagWhite);
-  flagGroup.add(flag); return g;
+  return g; // flag tetap anak tiang (flagGroup lama tidak masuk scene)
 }
 
 // ---------- matahari pagi lembut + burung + kucing oranye ----------
 {
-  const sunG = new THREE.Group(); sunG.position.set(-21, 18.6, -18); sunG.scale.setScalar(0.78); scene.add(sunG); dyn.sun = sunG;
+  const sunG = new THREE.Group(); sunG.position.set(-21, 19.3, -18); sunG.scale.setScalar(0.95); scene.add(sunG); dyn.sun = sunG;
   const halo = new THREE.Mesh(new THREE.CircleGeometry(4.6, 36),
     new THREE.MeshBasicMaterial({ color: "#ffeec2", transparent: true, opacity: 0.35, toneMapped: false }));
   sunG.add(halo);
@@ -1150,7 +1150,7 @@ function shotOverride(t: number): [[number, number, number], [number, number, nu
   const shots: [number, number, [number, number, number], [number, number, number]][] = [
     [4.62, 5.80, [-17.5, 5.2, 10.5], [-20.5, 13.5, -16]],       // matahari pagi + atap sekolah
     [7.55, 8.75, [-23.9, 3.3, 4.6], [-23.9, 2.1, -2.9]],        // pemimpin aba-aba + murid hormat
-    [8.8, 10.0, [-12.6, 5.6, 6.2], [-12.8, 8.4, -4.6]],         // bendera naik + petugas pengibar
+    [8.8, 10.0, [-12.6, 5.4, 7.4], [-12.8, 7.9, -4.6]],         // bendera naik + petugas pengibar
     [11.9, 13.3, [-18.8, 3.4, 7.8], [-18.8, 2.2, 0.4]],         // berdua full body
     [16.85, 18.05, [-14.7, 3.4, 4.2], [-14.7, 2.6, -0.9]],      // pembully tertawa menunjuk (close)
     [18.05, 19.25, [-18.2, 3.55, 4.7], [-18.1, 3.0, 0.4]],      // REACTION CUT wajah Arka menahan tangis

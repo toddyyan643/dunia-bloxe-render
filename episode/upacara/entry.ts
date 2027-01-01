@@ -17,7 +17,7 @@ import { sign as kitSign } from "../../modul/ekspresi-hujan/kit";
  * Pembuka narator: "Di dunia ini, yang menangis di depan
  * umum dianggap lemah."
  * Tokoh BARU: Arka H022 Poni Lurus Cokelat B434 Pramuka polos,
- * Bu Guru Sinta H113 Cepol Atas Hitam (sanggul rapi) B257
+ * Bu Guru Sinta H013 Cepol Atas Hitam (sanggul rapi) B257
  * Batik Kuning bercorak, Pak Kepala H025 Quiff Cokelat B415 Jas.
  * Latar putih terang: lapangan upacara -> kelas -> jalan
  * kampung -> teras rumah. Motion lentur livingMotion().
@@ -349,7 +349,7 @@ function actor(kind: "ours" | "girl", hairCode: string, outfitCode: string, scal
   allActors.push(a); return a;
 }
 const arka = actor("ours", "H022", "B434", 0.9);
-const sinta = actor("girl", "H113", "B257", 0.97);
+const sinta = actor("girl", "H013", "B257", 0.97);
 const kepala = actor("ours", "H025", "B415", 1.02);
 arka.holdArm = "L"; // tangan kiri menggenggam sapu tangan ayahnya
 const tears = makeTearStreams();
@@ -358,10 +358,10 @@ arka.c.head.add(tears.group);
 // sapu tangan ayah: kain putih kecil di genggaman Arka, naik ke wajah saat tangis pecah
 const hanky = new THREE.Group(); scene.add(hanky);
 {
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.72, 6, 6),
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.58, 6, 6),
     new THREE.MeshStandardMaterial({ color: "#ffffff", side: THREE.DoubleSide, roughness: 0.85 }));
   hanky.add(cloth);
-  const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.1),
+  const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.09),
     new THREE.MeshStandardMaterial({ color: "#2563d8", side: THREE.DoubleSide, roughness: 0.85 }));
   stripe.position.set(0, -0.28, 0.012); hanky.add(stripe);
   const heart = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),

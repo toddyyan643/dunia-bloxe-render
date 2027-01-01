@@ -31073,7 +31073,7 @@ void main() {
     return a;
   }
   var arka = actor("ours", "H022", "B434", 0.9);
-  var sinta = actor("girl", "H113", "B257", 0.97);
+  var sinta = actor("girl", "H013", "B257", 0.97);
   var kepala = actor("ours", "H025", "B415", 1.02);
   arka.holdArm = "L";
   var tears = makeTearStreams();
@@ -31082,12 +31082,12 @@ void main() {
   scene.add(hanky);
   {
     const cloth = new Mesh(
-      new PlaneGeometry(0.62, 0.72, 6, 6),
+      new PlaneGeometry(0.5, 0.58, 6, 6),
       new MeshStandardMaterial({ color: "#ffffff", side: DoubleSide, roughness: 0.85 })
     );
     hanky.add(cloth);
     const stripe = new Mesh(
-      new PlaneGeometry(0.62, 0.1),
+      new PlaneGeometry(0.5, 0.09),
       new MeshStandardMaterial({ color: "#2563d8", side: DoubleSide, roughness: 0.85 })
     );
     stripe.position.set(0, -0.28, 0.012);

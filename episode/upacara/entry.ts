@@ -209,7 +209,7 @@ function student(x: number, z: number, _shirt: string, phase: number, role = "la
   };
   applyOutfit(c, outfit);
   // aksesori pembeda terlihat (seragam tetap polos)
-  const acc = outfit.accessory, accCol = STUDENT_ACC_COL[i % STUDENT_ACC_COL.length];
+  const acc = role === "pembully" ? "syal-pramuka" : outfit.accessory, accCol = STUDENT_ACC_COL[i % STUDENT_ACC_COL.length];
   put(c.torso, box(0.94, 0.58, 0.34, accCol, 0.1), 0, 0.72, -0.56); // ransel warna beda
   if (acc === "syal-pramuka") {
     put(c.torso, box(0.5, 0.34, 0.06, "#c93a32", 0.02), 0, 1.08, 0.4, 0, 0, 0.0);
@@ -253,7 +253,7 @@ const stuTray = sP({ armL: [-1.05, 0.35, -0.55], armR: [-1.05, 0.35, -0.55], tor
 const stuLiftBoard = sP({ armL: [-2.45, 0.45, -0.6], armR: [-2.45, 0.45, -0.6], torso: [-0.08, 0, 0], head: [-0.2, 0, 0] });
 const stuMock = sP({ armR: [-1.55, 0.25, -0.2], armL: [0.2, 0.95, -1.25], torso: [0.1, -0.18, 0.1], head: [-0.12, -0.2, 0.18] });
 const stuMockCry = sP({ armL: [-1.95, 0.4, -1.9], armR: [-1.95, 0.4, -1.9], torso: [0.18, 0, 0.08], head: [0.22, 0, 0.14] });
-const stuShame = sP({ armL: [-0.65, 0.3, -1.05], armR: [-0.65, 0.3, -1.05], torso: [0.34, 0, 0.04], head: [0.46, 0, 0.06] });
+const stuShame = sP({ armL: [-0.65, 0.3, -1.05], armR: [-0.65, 0.3, -1.05], torso: [0.3, 0, 0.04], head: [0.34, 0, 0.06] });
 const stuPresent = sP({ armL: [-1.25, 0.35, -0.45], armR: [-1.25, 0.35, -0.45], torso: [0.44, 0, 0.03], head: [0.4, 0, 0.05] });
 
 // bendera merah putih berkibar lembut
@@ -285,7 +285,7 @@ function flagPole(x: number, z: number, hgt: number, s = 1) {
 
 // ---------- matahari pagi lembut + burung + kucing oranye ----------
 {
-  const sunG = new THREE.Group(); sunG.position.set(-28.5, 16.8, -36); scene.add(sunG); dyn.sun = sunG;
+  const sunG = new THREE.Group(); sunG.position.set(-20.5, 17.2, -22); scene.add(sunG); dyn.sun = sunG;
   const halo = new THREE.Mesh(new THREE.CircleGeometry(4.6, 36),
     new THREE.MeshBasicMaterial({ color: "#ffeec2", transparent: true, opacity: 0.35, toneMapped: false }));
   sunG.add(halo);
@@ -322,9 +322,9 @@ function makeBird(bodyCol: string, wingCol: string, s = 1) {
   }
   g.scale.setScalar(s); g.userData.wings = wings; scene.add(g); return g;
 }
-const bird = makeBird("#3a7bd5", "#2563d8", 1.15); dyn.bird = bird;
-const bird2 = makeBird("#e86a9a", "#c94f7c", 0.85); dyn.bird2 = bird2;
-const bird3 = makeBird("#f2c14e", "#e09a1e", 0.75); dyn.bird3 = bird3;
+const bird = makeBird("#e86a2a", "#c94f1e", 1.55); dyn.bird = bird;
+const bird2 = makeBird("#17a398", "#128276", 1.1); dyn.bird2 = bird2;
+const bird3 = makeBird("#8a5fc0", "#6a2fb8", 0.95); dyn.bird3 = bird3;
 function birdPos(t: number): [number, number, number] {
   // lintasan 1: lapangan -> kelas (J-cut), lintasan 2: jalan -> teras
   if (t < 40) { const u = seg(t, 30.55, 32.45); return [lerp(-27, -2.5, u), 9.2 + Math.sin(u * Math.PI) * 2.0, lerp(-5.5, -7.5, u)]; }
@@ -398,7 +398,7 @@ function catPos(t: number): [number, number, number] {
   student(hx + 5.9, -3.3, "", 5.3, "pengibar");
   student(hx - 7.1, -1.15, "", 5.9, "pemimpin");
   student(hx - 4.9, 1.55, "", 6.5, "nampan");
-  student(hx + 2.3, -1.7, "", 7.1, "pembully");
+  student(hx + 3.8, -0.9, "", 7.1, "pembully");
   const tray = new THREE.Group(); scene.add(tray); dyn.tray = tray;
   put(tray, box(1.25, 0.09, 0.85, "#c9a227"), 0, 0, 0);
   put(tray, box(0.85, 0.3, 0.6, "#d8232a"), 0, 0.2, 0);      // bendera lipat di nampan
@@ -772,7 +772,7 @@ function applyProps(t: number, idx: number) {
         }
       } else if (t < S[11]) {
         // mengejek: menunjuk smug -> tertawa -> pura-pura menangis -> malu
-        ox = -seg(t, 15.1, 16.2) * 0.7 + seg(t, 28.5, 30.0) * 0.55;
+        ox = -seg(t, 15.1, 16.2) * 0.5 + seg(t, 28.5, 30.0) * 0.55;
         oz = seg(t, 15.1, 16.2) * 0.35;
         if (t < 15.1) { pose = stuSalute; emo = "smug"; }
         else if (t < 25.4) { pose = stuMock; emo = t < 17.0 ? "smug" : "laugh"; bob = Math.abs(Math.sin(t * 7.5)) * 0.14; }
@@ -1097,8 +1097,8 @@ function setPos(t: number, k: string): [number, number] {
       x += seg(t, 26.6, 27.6) * 0.55 - seg(t, 28.8, 29.8) * 0.55;
       z += seg(t, 26.6, 27.6) * 0.35 - seg(t, 28.8, 29.8) * 0.2;
     } else if (i === 1) {
-      const u = seg(t, STARTS[6], 35.6);
-      x = lerp(-7.6, bx, u); z = lerp(-5.4, bz, u);
+      const u = seg(t, STARTS[6], 34.9);
+      x = lerp(-6.8, bx, u); z = lerp(-4.2, bz, u);
       x -= seg(t, 37.4, 38.2) * 0.3;
       z += seg(t, 37.4, 38.2) * 1.15 - seg(t, 39.6, 40.4) * 0.75;
     } else if (i === 2) {
@@ -1148,30 +1148,32 @@ const WALK_DUR = 3.8;
 function shotOverride(t: number): [[number, number, number], [number, number, number]] | null {
   const bp = birdPos(t), cp = catPos(t);
   const shots: [number, number, [number, number, number], [number, number, number]][] = [
-    [4.62, 5.80, [-18, 4.8, 9.5], [-23.5, 12.5, -18]],          // matahari pagi + atap sekolah
-    [7.55, 8.75, [-21.5, 3.3, 4.8], [-21.5, 2.1, -2.9]],        // reaction murid hormat
+    [4.62, 5.80, [-17.5, 5.2, 10.5], [-20.5, 13.5, -16]],       // matahari pagi + atap sekolah
+    [7.55, 8.75, [-23.9, 3.3, 4.6], [-23.9, 2.1, -2.9]],        // pemimpin aba-aba + murid hormat
+    [8.8, 10.0, [-13.4, 6.2, 5.2], [-13.4, 7.6, -4.6]],         // bendera naik + petugas pengibar
     [11.9, 13.3, [-18.8, 3.4, 7.8], [-18.8, 2.2, 0.4]],         // berdua full body
-    [16.85, 18.05, [-16.4, 3.4, 3.6], [-16.4, 2.6, -1.7]],      // pembully tertawa menunjuk (close)
-    [18.05, 19.25, [-18, 3.55, 5.2], [-18, 3.0, 0.4]],          // REACTION CUT wajah Arka menahan tangis
+    [16.85, 18.05, [-14.7, 3.4, 4.2], [-14.7, 2.6, -0.9]],      // pembully tertawa menunjuk (close)
+    [18.05, 19.25, [-18.2, 3.55, 4.7], [-18.1, 3.0, 0.4]],      // REACTION CUT wajah Arka menahan tangis
     [19.25, 20.35, [-20.1, 3.5, 5.2], [-20.1, 2.6, 0]],         // reaction Sinta kaget
     [22.4, 23.6, [-18.4, 2.9, 5.6], [-18.5, 2.2, 1.2]],         // insert sapu tangan digenggam
-    [26.1, 27.7, [-17.6, 2.2, 6.2], [-17.4, 1.0, 2.0]],         // sapu tangan jatuh, Arka menunduk
+    [26.1, 27.7, [-17.3, 1.9, 6.8], [-17.3, 1.15, 1.6]],        // sapu tangan jatuh, Arka menunduk
     [27.7, 29.0, [-18, 4.6, 11.5], [-18, 2.2, -2]],             // wide barisan tertawa
     [29.0, 30.05, [-20, 3.5, 5.4], [-20, 2.6, 0.2]],            // reaction Sinta sedih
-    [30.85, 32.3, [bp[0] - 1, bp[1] - 2.2, bp[2] + 8.5], bp],    // burung disorot, J-cut ke kelas
-    [32.34, 33.95, [-1, 5.0, 12.8], [-2.2, 2.4, -2]],           // wide kelas, pintu dibuka-ditutup
+    [30.85, 32.3, [bp[0] - 0.8, bp[1] - 1.6, bp[2] + 6.5], bp],  // burung disorot, J-cut ke kelas
+    [32.34, 33.95, [-0.6, 4.8, 13.6], [-2.6, 2.3, -2]],         // wide kelas, pintu dibuka-ditutup
     [35.5, 36.8, [-0.7, 3.1, 5.4], [-0.6, 2.3, 0.6]],           // insert foto ayah dibawa
     [39.3, 40.6, [0.2, 3.2, 7.6], [-0.1, 2.2, 3.0]],            // foto diletakkan di meja
-    [40.6, 41.7, [0.6, 7.6, 4.5], [0.6, 8.7, -7.9]],            // insert jam dinding kelas
-    [42.75, 44.7, [14, 4.8, 12.6], [14.5, 2.2, -1]],            // J-cut jalan: gerobak, sepeda, Kepala berlari masuk
+    [40.6, 41.7, [-1.6, 7.4, 4.5], [-1.6, 8.6, -7.9]],          // insert jam dinding kelas
+    [42.75, 44.9, [14, 5.2, 14.5], [14.8, 2.2, -1]],            // J-cut jalan: gerobak, sepeda, penengah berlari masuk
+    [44.9, 46.25, [16.2, 3.8, 8.6], [16.4, 2.5, -0.6]],         // penengah besar tangan terangkat menghentikan pembully
     [46.3, 47.4, [14, 3.5, 5.6], [14, 2.7, 0.2]],               // reaction Arka dibela penengah
     [47.4, 48.35, [19.0, 3.4, 3.4], [19.0, 2.5, -1.9]],        // reaction pembully malu menunduk mundur
     [49.55, 50.85, [hanky.position.x, 3.2, 6.4], [hanky.position.x, hanky.position.y, hanky.position.z]], // sapu tangan terbang
     [50.85, 51.95, [11.9, 3.5, 5.6], [11.85, 2.6, 0.3]],        // Sinta menangkap
-    [54.1, 55.75, [14, 3.55, 5.0], [14, 3.0, 0.4]],             // tangis pecah close
-    [56.0, 57.65, [bp[0] - 1, bp[1] - 2.2, bp[2] + 8.5], bp],    // burung ke teras, J-cut pintu
-    [59.4, 60.75, [26.2, 3.7, 6.4], [26.2, 2.0, -1.2]],         // saksi hormat + pembully menyerahkan tas
-    [60.75, 62.05, [cp[0] + 1.8, 1.7, cp[2] + 4.6], [cp[0], 0.85, cp[2]]], // kucing menggesek kaki Arka
+    [54.1, 55.75, [13.8, 3.55, 4.9], [13.9, 3.0, 0.5]],         // tangis pecah close
+    [56.0, 57.65, [bp[0] - 0.8, bp[1] - 1.6, bp[2] + 6.5], bp],  // burung ke teras, J-cut pintu
+    [59.4, 60.75, [27.8, 3.8, 8.8], [27.6, 2.1, -0.6]],         // saksi hormat + pembully menyerahkan tas
+    [60.75, 62.05, [cp[0] + 2.6, 2.2, cp[2] + 5.2], [cp[0] - 0.4, 1.1, cp[2]]], // kucing menggesek kaki Arka
     [62.9, 66.55, [29, 4.6, 13.4], [29, 3.0, -1.4]],            // wide papan MENANGIS = BERANI
   ];
   for (const [a, b, p, l] of shots) if (t >= a && t < b) return [p, l];
